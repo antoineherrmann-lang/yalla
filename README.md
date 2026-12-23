@@ -12,7 +12,9 @@ Application pour apprendre l'arabe, installable sur iPhone comme une vraie app, 
 
 ## Mettre à jour
 
-**Le fichier à changer est presque toujours `index.html`.**
+**Pour passer de la 1.0.0 à la 1.1.0 : envoie `index.html`, `sw.js`, `voix.bin`, `voix-LICENSE.txt`, `manifest.json` et `README.md`** (Add file → Upload files, ils remplacent les anciens). Envoie `voix.bin` en même temps que `index.html`.
+
+Pour les versions suivantes, le fichier à changer est presque toujours `index.html`.
 
 1. Sur GitHub, ouvre `index.html` → crayon (**Edit**)
 2. Remplace tout le contenu par la nouvelle version → **Commit changes**
@@ -26,16 +28,17 @@ L'app compare son numéro à la ligne `APP_VERSION = "…"` du fichier en ligne.
 |---|---|
 | `index.html` | Toute l'app : contenu, design, logique |
 | `glass-lib.js` | Verre liquide, identique à celui de Sport. S'il manque, un menu simple prend le relais |
+| `voix.bin` | Tous les enregistrements : mots, phrases, noms des lettres |
 | `font-*.woff2` | Polices : Rakkas (titres arabes), Alyamama (lecture arabe), Alexandria (français) |
 | `sw.js` | Permet d'ouvrir l'app sans réseau |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Installation et icônes |
-| `glass-lib.LICENSES.txt`, `font-LICENSES.txt` | Licences, à garder dans le dépôt |
+| `glass-lib.LICENSES.txt`, `font-LICENSES.txt`, `voix-LICENSE.txt` | Licences, à garder dans le dépôt |
 
-`glass-lib.js`, les polices et `sw.js` sont gardés en cache. Si l'un d'eux change un jour, il faut aussi passer `yalla-v1` à `yalla-v2` dans `sw.js`.
+`glass-lib.js`, les polices et `voix.bin` sont gardés en cache. Si l'un d'eux change un jour, il faut aussi augmenter le numéro `yalla-v2` dans `sw.js`. `voix.bin` et `index.html` vont ensemble : la liste des enregistrements est dans `index.html`.
 
 ## Contenu
 
-- **Accueil** : mot du jour en affiche, objectif quotidien, prochaine leçon, révisions du jour
+- **Accueil** : mot du jour, objectif quotidien, prochaine leçon, révisions du jour
 - **Leçons** : 16 chapitres, 192 mots et expressions, 48 phrases, une note de grammaire par chapitre
 - **Alphabet** : 28 lettres en 7 leçons, leurs quatre formes, le tracé au doigt, six fiches sur l'écriture
 - **Jouer** : Chrono, Paires, Points, Lettres
@@ -46,7 +49,9 @@ Un mot revient en révision après 1, 2, 5, 12, 30 puis 75 jours. Une erreur le 
 
 ## Voix arabe
 
-La prononciation utilise la voix arabe de l'iPhone. Si tu n'entends rien : **Réglages iPhone → Accessibilité → Contenu énoncé → Voix → Arabe**. Vérifie aussi que le mode silencieux est désactivé.
+Les enregistrements sont dans `voix.bin` et ne dépendent pas des voix de l'iPhone. Si tu n'entends rien : monte le volume, puis **Réglages → Tester la voix arabe** dans l'app. Le message sous le bouton dit si le fichier est bien chargé.
+
+Voix de synthèse produite avec Supertonic 3 (Supertone, licence OpenRAIL-M).
 
 ## Données
 
