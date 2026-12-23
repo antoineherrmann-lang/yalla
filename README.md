@@ -12,7 +12,7 @@ Application pour apprendre l'arabe, installable sur iPhone comme une vraie app, 
 
 ## Mettre à jour
 
-**Pour passer de la 1.0.0 à la 1.1.0 : envoie `index.html`, `sw.js`, `voix.bin`, `voix-LICENSE.txt`, `manifest.json` et `README.md`** (Add file → Upload files, ils remplacent les anciens). Envoie `voix.bin` en même temps que `index.html`.
+**Pour passer à la 1.2.0 : envoie `index.html`, `sw.js`, `voix.bin` et `README.md`** (Add file → Upload files, ils remplacent les anciens). `voix.bin` doit partir en même temps que `index.html`. Si tu viens de la 1.0.0, ajoute `voix-LICENSE.txt` et `manifest.json`.
 
 Pour les versions suivantes, le fichier à changer est presque toujours `index.html`.
 
@@ -28,20 +28,21 @@ L'app compare son numéro à la ligne `APP_VERSION = "…"` du fichier en ligne.
 |---|---|
 | `index.html` | Toute l'app : contenu, design, logique |
 | `glass-lib.js` | Verre liquide, identique à celui de Sport. S'il manque, un menu simple prend le relais |
-| `voix.bin` | Tous les enregistrements : mots, phrases, noms des lettres |
+| `voix.bin` | Tous les enregistrements : mots, phrases, lettres et syllabes |
 | `font-*.woff2` | Polices : Rakkas (titres arabes), Alyamama (lecture arabe), Alexandria (français) |
 | `sw.js` | Permet d'ouvrir l'app sans réseau |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Installation et icônes |
 | `glass-lib.LICENSES.txt`, `font-LICENSES.txt`, `voix-LICENSE.txt` | Licences, à garder dans le dépôt |
 
-`glass-lib.js`, les polices et `voix.bin` sont gardés en cache. Si l'un d'eux change un jour, il faut aussi augmenter le numéro `yalla-v2` dans `sw.js`. `voix.bin` et `index.html` vont ensemble : la liste des enregistrements est dans `index.html`.
+`glass-lib.js`, les polices et `voix.bin` sont gardés en cache. Si l'un d'eux change un jour, il faut aussi augmenter le numéro `yalla-v3` dans `sw.js`. `voix.bin` et `index.html` vont ensemble : la liste des enregistrements est dans `index.html`.
 
 ## Contenu
 
-- **Accueil** : mot du jour, objectif quotidien, prochaine leçon, révisions du jour
-- **Leçons** : 16 chapitres, 192 mots et expressions, 48 phrases, une note de grammaire par chapitre
-- **Alphabet** : 28 lettres en 7 leçons, leurs quatre formes, le tracé au doigt, six fiches sur l'écriture
-- **Jouer** : Chrono, Paires, Points, Lettres
+- **Accueil** : la prochaine étape, l'objectif quotidien, le mot du jour, les révisions
+- **Parcours** : 8 niveaux, 49 étapes, de zéro aux bases. On commence à l'oreille, puis les lettres arrivent deux par deux avec des mots lisibles, puis de courtes phrases. Chaque niveau finit par un bilan (7 sur 10 pour passer). « Je connais déjà ce niveau » permet de sauter
+- **Tous les chapitres** (en bas du parcours) : 16 thèmes, 192 mots, 48 phrases, pour la suite
+- **Alphabet** : les 28 lettres à revoir, écouter et tracer, six fiches sur l'écriture
+- **Jouer** : Paires, Chrono, Points, Lettres. Un jeu s'ouvre quand tu connais assez de mots ou de lettres
 - **Statistiques** : semaine, mois, année, série, mots maîtrisés, mots à renforcer
 - **Réglages** : thème, liquid glass, objectif, translittération, voyelles, voix, mise à jour, export et import
 

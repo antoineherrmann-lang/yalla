@@ -288,6 +288,24 @@ html.sg-on .tabbar-wrap > nav.tabbar, html.sg-on .tabbar-wrap > .bubble{display:
 @media (max-height:700px){.stim .ar:not(.skel){line-height:1.15;} .opt{min-height:54px;}}
 .fb .btn:focus{outline:none;}
 .game p{min-height:55px;} .game .rec{min-height:18px;}
+/* ---------- parcours ---------- */
+.lev summary{min-height:0; align-items:center; font-weight:400;} .lev summary small, .wod small{display:block; font-size:13.5px; color:var(--dim);} .lev summary b{display:block; font-size:20px; font-weight:600; letter-spacing:-.035em; margin:1px 0 6px;}
+.lev{border-top:0;} .lev summary .big{font-size:38px; line-height:1.3;} .lev.now summary .big{color:var(--accent-text);} .lev[open] summary{margin-bottom:8px;} .lev .nq{gap:6px; margin-left:-1px;} .lev .nq i{width:9px; height:9px;}
+.lev.lock summary b, .lev.lock summary .big{color:var(--dim);} .lesson.off{opacity:.45;} .lesson.go1 .n::before{background:var(--cta);} .lesson.go1 .n{color:var(--cta-ink);}
+.game.off{opacity:.55;}
+.wod{display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:16px 18px;} .wod b{display:block; font-size:18px; font-weight:600; letter-spacing:-.03em;} .wod .ar{margin-left:auto; font-size:34px; line-height:1.4;} .spk{color:var(--dim);} .spk svg{width:21px; display:block;}
+.tipbox{background:var(--soleil); color:#1a1815; border-radius:var(--r); padding:26px 24px 28px;} .tipbox h2{font-size:26px; font-weight:600; margin-bottom:10px;} .tipbox p{font-size:18px; line-height:1.55;}
+.intro .mid.oral{flex-direction:column; gap:14px;} .say1{font-weight:500; letter-spacing:-.05em; line-height:1.15; text-align:center; white-space:nowrap;} .intro .mid.phr .say1{white-space:normal;} .intro .mid.oral .ar{font-size:46px !important; color:var(--dim); font-weight:500; line-height:1.5;}
+.stim .tr.big2{font-size:25px; font-weight:500; color:var(--text); margin-top:12px; letter-spacing:-.03em;} .stim .ear{flex-shrink:0;}
+.help{min-height:21px; text-align:center; margin:-4px 0 10px;}
+.syls{display:grid; gap:10px;} .syls button, .tiles2 button{background:var(--card); border-radius:var(--r); display:flex; align-items:center; justify-content:space-between; padding:8px 26px; min-height:104px;} .syls .ar{font-size:62px; line-height:1.45;} .syls span:last-child{font-size:25px; font-weight:500;} .syls .heard{box-shadow:inset 0 0 0 2px var(--soleil);}
+.blend{padding:20px 0 14px;} .tiles2{display:flex; direction:rtl; gap:8px; justify-content:center; transition:gap .35s;} .tiles2 button{flex:1 1 0; min-width:0; max-width:104px; flex-direction:column; justify-content:center; padding:6px 4px 10px; min-height:132px; transition:border-radius .35s;} .tiles2 .ar{font-size:50px; line-height:1.5;} .tiles2 span:last-child{direction:ltr; font-size:20px; font-weight:600; min-height:28px;} .tiles2 .cur{box-shadow:inset 0 0 0 2px var(--vermillon);} .tiles2 .heard{background:var(--soleil); color:#1a1815;} .tiles2.joined{gap:0;} .tiles2.joined button{border-radius:0;} .tiles2.joined button:first-child{border-radius:0 var(--r) var(--r) 0;} .tiles2.joined button:last-child{border-radius:var(--r) 0 0 var(--r);}
+.whole{text-align:center; padding-top:18px; animation:up .35s cubic-bezier(.2,.9,.25,1);} .whole .ar{font-size:84px; line-height:1.5;} .whole h2{color:var(--accent-text); font-weight:500;} .whole p{color:var(--dim); font-size:17px;}
+.chip.tx{font-size:20px; font-weight:500; letter-spacing:-.02em; min-height:54px;} .btn svg{flex-shrink:0;}
+.mem button{overflow-wrap:anywhere;}
+.end .mid h2{margin-top:30px;}
+.opts.two .opt .ar{font-size:40px;}
+.game .rec{min-height:38px;}
 </style>
 </head>
 <body>
@@ -495,12 +513,97 @@ const MOTIV = {
  going:["Bien parti. Encore un peu et l'objectif est rempli.","Tu es lancé, garde le rythme."],
  done:["Objectif rempli. Tout le reste est du bonus.","Journée réussie. À demain."],
 };
+/* ============ PARCOURS : de zéro aux bases ============
+   Chaque leçon n'apporte qu'une nouveauté : trois mots à l'oreille, OU deux lettres, OU une petite phrase.
+   w = mots (id), l = lettres (rang dans LETTERS), p = phrases (id), tip = une seule règle, courte. */
+const PHR = [
+ ["p1","لَا شُكْرًا","lâ, choukran","non merci"],
+ ["p2","أَنَا بِخَيْر","anâ bi-khayr","je vais bien"],
+ ["p3","هُوَ صَدِيقِي","houwa ṣadîqî","c'est mon ami"],
+ ["p4","هٰذَا أَخِي","hâdhâ akhî","voici mon frère"],
+ ["p5","هٰذَا أَبِي","hâdhâ abî","voici mon père"],
+ ["p6","هٰذِهِ أُمِّي","hâdhihi oummî","voici ma mère"],
+ ["p7","عِنْدِي أُخْت","ʿindî oukht","j'ai une sœur"],
+ ["p8","أُرِيدُ مَاء","ourîdou mâ'","je veux de l'eau"],
+ ["p9","أُرِيدُ قَهْوَة","ourîdou qahwa","je veux un café"],
+ ["p10","قَهْوَة مِنْ فَضْلِك","qahwa, min faḍlik","un café, s'il te plaît"],
+ ["p11","أَشْرَبُ الشَّاي","achrabou ch-chây","je bois le thé"],
+ ["p12","بَيْت كَبِير","bayt kabîr","une grande maison"],
+ ["p13","بَيْت صَغِير","bayt ṣaghîr","une petite maison"],
+ ["p14","أَيْنَ المَطَار؟","ayna l-maṭâr","où est l'aéroport ?"],
+ ["p15","أَيْنَ السُّوق؟","ayna s-soûq","où est le marché ?"],
+ ["p16","يَلَّا نَذْهَب","yalla nadhhab","allez, on y va"],
+ ["p17","لَا أَفْهَم","lâ afham","je ne comprends pas"],
+ ["p18","لَا أَعْرِف","lâ aʿrif","je ne sais pas"],
+ ["p19","بِكَمْ هٰذَا؟","bikam hâdhâ","c'est combien ?"],
+ ["p20","أَيْنَ البَيْت؟","ayna l-bayt","où est la maison ?"],
+ ["p21","أَتَكَلَّمُ قَلِيلًا","atakallamou qalîlan","je parle un peu"],
+];
+const PATH = [
+{fr:"Premiers mots", ar:"سلام", can:"saluer, remercier et répondre", s:[
+ {t:"Bonjour, merci", w:["w1-1","w1-7","w16-1"], tip:["Juste écouter","Pour l'instant, tu n'as rien à lire. Écoute, répète à voix haute, et laisse l'écriture arabe de côté : elle viendra lettre par lettre."]},
+ {t:"Oui, non, ça va", w:["w1-10","w1-11","w1-6"], p:["p1"]},
+ {t:"Arriver et repartir", w:["w1-2","w1-12","w1-9"]},
+ {t:"Moi, toi", w:["w2-1","w2-2","w1-5"], p:["p2"], tip:["Pas de verbe « être »","En arabe, « je vais bien » se dit simplement « moi bien ». Deux mots suffisent."]}]},
+{fr:"Premières lettres", ar:"حروف", can:"reconnaître 8 lettres et lire tes premiers mots", s:[
+ {t:"Porte", l:[0,1], w:["w6-2"], tip:["De droite à gauche","L'arabe se lit dans l'autre sens : commence toujours par la lettre la plus à droite."]},
+ {t:"Maison", l:[2,27], w:["w6-1"], tip:["Regarde les points","Beaucoup de lettres ont le même corps. Ce sont les points qui les distinguent : un dessous pour bâ', deux dessus pour tâ', deux dessous pour yâ'."]},
+ {t:"Fille, moi", l:[24,23], w:["w4-6","w2-1"], tip:["Les petits signes","Un trait au-dessus se lit « a », un trait en dessous « i », une boucle au-dessus « ou ». Un petit rond : pas de voyelle."]},
+ {t:"Livre, chien", l:[22,21], w:["w6-12","w12-2"], tip:["Les lettres se tiennent la main","Dans un mot, les lettres s'attachent et perdent leur queue. Le début de la lettre et ses points ne changent pas."]}]},
+{fr:"Se présenter", ar:"أنا", can:"dire ton prénom et d'où tu viens", s:[
+ {t:"Mon prénom", w:["w2-9","w2-8","w2-12"]},
+ {t:"Lire : poisson, main", l:[11,7], w:["w5-9","w13-9"]},
+ {t:"Je viens de France", w:["w2-10","w2-11"], p:["s2-1"]},
+ {t:"Lire : jour, grand", l:[9,26], w:["w9-5","w15-1"], tip:["Les lettres solitaires","Alif, dâl, râ' et wâw ne s'attachent jamais à la lettre suivante. Il y a donc un petit blanc après elles, même au milieu d'un mot."]},
+ {t:"Lui, elle", w:["w2-4","w2-5","w4-12"], p:["p3"]}]},
+{fr:"Ma famille", ar:"عائلة", can:"présenter ta famille", s:[
+ {t:"Père, mère, frère", w:["w4-1","w4-2","w4-3"]},
+ {t:"Lire : soleil, lune", l:[12,20], w:["w11-1","w11-2"]},
+ {t:"Sœur, fils, fille", w:["w4-4","w4-5","w4-6"], p:["p4"], tip:["Mon, ma","Un « î » à la fin du mot veut dire « mon » ou « ma » : akh, frère ; akhî, mon frère."]},
+ {t:"Lire : bouche, rivière", l:[19,25], w:["w13-6","w11-6"]},
+ {t:"Présenter les siens", p:["p5","p6","p7"], tip:["Voici","Hâdhâ pour un homme ou un nom masculin, hâdhihi pour une femme ou un nom féminin."]}]},
+{fr:"Compter", ar:"أرقام", can:"compter jusqu'à dix", s:[
+ {t:"Un, deux, trois", w:["w3-2","w3-3","w3-4"]},
+ {t:"Lire : montagne, mer", l:[4,5], w:["w11-7","w11-5"]},
+ {t:"Quatre, cinq, six", w:["w3-5","w3-6","w3-7"]},
+ {t:"Lire : œil, oui", l:[17,6], w:["w13-3","w1-10"]},
+ {t:"Sept, huit", w:["w3-8","w3-9"]},
+ {t:"Neuf, dix", w:["w3-10","w3-11"]}]},
+{fr:"À table", ar:"طعام", can:"commander à boire et à manger", s:[
+ {t:"Eau, pain, café", w:["w5-1","w5-2","w5-4"]},
+ {t:"Lire : trois, oreille", l:[3,8], w:["w3-4","w13-4"], tip:["Le « a » de la fin","La lettre ة, un rond avec deux points, se lit « a ». On ne la trouve qu'à la fin des mots, souvent féminins."]},
+ {t:"Je veux", w:["w14-12"], p:["p8","p9"]},
+ {t:"Lire : pain, chambre", l:[10,18], w:["w5-2","w6-4"]},
+ {t:"Je bois, j'aime", w:["w5-3","w14-3","w14-11"], p:["p11"]},
+ {t:"Commander un café", p:["p10","p1"]}]},
+{fr:"En ville", ar:"مدينة", can:"demander ton chemin", s:[
+ {t:"Ville, marché, restaurant", w:["w7-1","w7-3","w7-4"]},
+ {t:"Lire : matin, pluie", l:[13,15], w:["w9-7","w11-11"]},
+ {t:"Grand, petit, beau", w:["w15-1","w15-2","w15-5"], p:["p12","p13"], tip:["L'adjectif vient après","On dit « maison grande » : bayt kabîr."]},
+ {t:"Lire : vert, dos", l:[14,16], w:["w8-4","w13-11"], tip:["Tu as tout l'alphabet","Avec ces deux lettres, tu connais les 28. Il ne reste qu'à les revoir souvent."]},
+ {t:"Où est… ?", w:["w7-8","w7-11"], p:["p14","p15"], tip:["Le petit « l »","« Al » veut dire « le » ou « la ». Il se colle au mot et son « a » s'efface dans la phrase : ayna l-maṭâr."]},
+ {t:"On y va", w:["w14-1"], p:["p16","s7-2"]}]},
+{fr:"Les bases", ar:"يلا", can:"tenir un premier petit échange", s:[
+ {t:"Aujourd'hui, demain", w:["w9-1","w9-2","w9-4"]},
+ {t:"Je ne comprends pas", w:["w14-9","w14-10"], p:["p17","p18"], tip:["Dire non","Il suffit de mettre lâ devant le verbe : afham, je comprends ; lâ afham, je ne comprends pas."]},
+ {t:"C'est combien ?", p:["p19","p20"]},
+ {t:"Mes journées", w:["w14-2","w14-4","w14-5"], tip:["Reconnaître « je »","Au présent, un « a » ou un « ou » au début du verbe veut dire « je » : achrab, anâm, ourîd."]},
+ {t:"Un vrai échange", p:["s1-2","s1-3","p21"]}]},
+];
 
 /* ============ CONFIG ============ */
 const APP_NAME = "Yalla";
-const APP_VERSION = "1.1.0";
-const APP_VERSION_NAME = "Clear Voice Update";
+const APP_VERSION = "1.2.0";
+const APP_VERSION_NAME = "First Steps Update";
 const CHANGELOG = [
+ {version:"1.2.0", name:"First Steps Update", items:[
+  "Nouveau parcours en 8 niveaux, de zéro aux bases, avec un bilan à la fin de chaque niveau",
+  "Des leçons de 3 minutes : trois mots à l'oreille, ou deux lettres, jamais tout à la fois",
+  "On apprend à lire en assemblant les sons, avec des mots dont tu connais déjà toutes les lettres",
+  "Questions plus douces : 2 ou 3 choix, et une seconde chance après une erreur",
+  "Les jeux et les révisions n'utilisent plus que ce que tu as appris",
+  "Les 16 chapitres restent là, pour après le parcours",
+ ]},
  {version:"1.1.0", name:"Clear Voice Update", items:[
   "La voix ne dépend plus de l'iPhone : tous les mots, phrases et noms de lettres sont fournis avec l'app",
   "Design allégé : plus de trame, plus de titres superposés, un seul aplat jaune par écran",
@@ -522,7 +625,7 @@ const CHANGELOG = [
 const KEYS = {items:"yalla_items", days:"yalla_days", done:"yalla_done", games:"yalla_games", set:"yalla_settings"};
 function load(k, d){ try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; }catch(e){ return d; } }
 function save(n){ try{ localStorage.setItem(KEYS[n], JSON.stringify(S[n])); }catch(e){} }
-const DEF_SET = {goal:100, tr:true, vow:true, auto:true, slow:false, sfx:true, onboarded:false};
+const DEF_SET = {goal:50, tr:true, vow:true, auto:true, slow:false, sfx:true, onboarded:false};
 const S = {items:load(KEYS.items,{}), days:load(KEYS.days,{}), done:load(KEYS.done,{}), games:load(KEYS.games,{}), set:Object.assign({}, DEF_SET, load(KEYS.set,{}))};
 let screen = "home", chapOpen = null, statView = "week", barSel = null;
 
@@ -597,12 +700,12 @@ applyTheme(false);
 /* ============ VOIX ET SONS ============
    voix.bin contient tous les enregistrements MP3 bout à bout ; VOIX donne [début, taille] de chacun.
    Un seul lecteur audio sert à tout : l'iPhone le débloque au premier toucher, puis il peut parler tout seul. */
-const VOIX = {"l1":[0,4320],"l10":[4320,4464],"l11":[8784,4608],"l12":[13392,4608],"l13":[18000,4176],"l14":[22176,4608],"l15":[26784,4320],"l16":[31104,3888],"l17":[34992,4032],"l18":[39024,4608],"l19":[43632,4176],"l2":[47808,4032],"l20":[51840,4032],"l21":[55872,4464],"l22":[60336,4032],"l23":[64368,3744],"l24":[68112,4752],"l25":[72864,4464],"l26":[77328,4464],"l27":[81792,4176],"l28":[85968,4464],"l3":[90432,3744],"l4":[94176,3888],"l5":[98064,4896],"l6":[102960,4320],"l7":[107280,3888],"l8":[111168,4176],"l9":[115344,4608],"s1-1":[119952,13824],"s1-2":[133776,9504],"s1-3":[143280,8496],"s10-1":[151776,9072],"s10-2":[160848,11952],"s10-3":[172800,9216],"s11-1":[182016,9504],"s11-2":[191520,9216],"s11-3":[200736,9504],"s12-1":[210240,11088],"s12-2":[221328,11088],"s12-3":[232416,11808],"s13-1":[244224,12384],"s13-2":[256608,10944],"s13-3":[267552,9792],"s14-1":[277344,11664],"s14-2":[289008,12096],"s14-3":[301104,9360],"s15-1":[310464,13104],"s15-2":[323568,14400],"s15-3":[337968,9072],"s16-1":[347040,11232],"s16-2":[358272,7920],"s16-3":[366192,9504],"s2-1":[375696,7488],"s2-2":[383184,7056],"s2-3":[390240,9648],"s3-1":[399888,9504],"s3-2":[409392,8208],"s3-3":[417600,10368],"s4-1":[427968,8640],"s4-2":[436608,10368],"s4-3":[446976,13392],"s5-1":[460368,13392],"s5-2":[473760,10800],"s5-3":[484560,11232],"s6-1":[495792,10656],"s6-2":[506448,12240],"s6-3":[518688,9504],"s7-1":[528192,9936],"s7-2":[538128,10224],"s7-3":[548352,15840],"s8-1":[564192,12960],"s8-2":[577152,9360],"s8-3":[586512,11664],"s9-1":[598176,9072],"s9-2":[607248,8640],"s9-3":[615888,12816],"w1-1":[628704,5040],"w1-10":[633744,4176],"w1-11":[637920,3168],"w1-12":[641088,6624],"w1-2":[647712,9216],"w1-3":[656928,7056],"w1-4":[663984,7632],"w1-5":[671616,5904],"w1-6":[677520,4320],"w1-7":[681840,4608],"w1-8":[686448,4896],"w1-9":[691344,5328],"w10-1":[696672,5472],"w10-10":[702144,5760],"w10-11":[707904,5040],"w10-12":[712944,4032],"w10-2":[716976,7056],"w10-3":[724032,6624],"w10-4":[730656,5616],"w10-5":[736272,6048],"w10-6":[742320,5040],"w10-7":[747360,4608],"w10-8":[751968,5616],"w10-9":[757584,4896],"w11-1":[762480,4320],"w11-10":[766800,4608],"w11-11":[771408,4176],"w11-12":[775584,4752],"w11-2":[780336,4320],"w11-3":[784656,4608],"w11-4":[789264,4752],"w11-5":[794016,4752],"w11-6":[798768,4320],"w11-7":[803088,4032],"w11-8":[807120,4896],"w11-9":[812016,4608],"w12-1":[816624,4752],"w12-10":[821376,4464],"w12-11":[825840,3744],"w12-12":[829584,6192],"w12-2":[835776,3600],"w12-3":[839376,5040],"w12-4":[844416,4320],"w12-5":[848736,3888],"w12-6":[852624,4464],"w12-7":[857088,4896],"w12-8":[861984,5184],"w12-9":[867168,4896],"w13-1":[872064,4032],"w13-10":[876096,3888],"w13-11":[879984,4320],"w13-12":[884304,3312],"w13-2":[887616,4032],"w13-3":[891648,4608],"w13-4":[896256,4464],"w13-5":[900720,4176],"w13-6":[904896,3744],"w13-7":[908640,4896],"w13-8":[913536,4032],"w13-9":[917568,3744],"w14-1":[921312,4320],"w14-10":[925632,4752],"w14-11":[930384,4752],"w14-12":[935136,5040],"w14-2":[940176,4320],"w14-3":[944496,3744],"w14-4":[948240,4176],"w14-5":[952416,4464],"w14-6":[956880,4032],"w14-7":[960912,4464],"w14-8":[965376,6192],"w14-9":[971568,4320],"w15-1":[975888,4896],"w15-10":[980784,3888],"w15-11":[984672,5184],"w15-12":[989856,5184],"w15-2":[995040,4608],"w15-3":[999648,4752],"w15-4":[1004400,4176],"w15-5":[1008576,4752],"w15-6":[1013328,4896],"w15-7":[1018224,4320],"w15-8":[1022544,4608],"w15-9":[1027152,4320],"w16-1":[1031472,4176],"w16-10":[1035648,7488],"w16-11":[1043136,7632],"w16-12":[1050768,4896],"w16-2":[1055664,5040],"w16-3":[1060704,4752],"w16-4":[1065456,4896],"w16-5":[1070352,4464],"w16-6":[1074816,4896],"w16-7":[1079712,4176],"w16-8":[1083888,4896],"w16-9":[1088784,4464],"w2-1":[1093248,4176],"w2-10":[1097424,4464],"w2-11":[1101888,5328],"w2-12":[1107216,6048],"w2-2":[1113264,4032],"w2-3":[1117296,4032],"w2-4":[1121328,3888],"w2-5":[1125216,3744],"w2-6":[1128960,4176],"w2-7":[1133136,3600],"w2-8":[1136736,5040],"w2-9":[1141776,4176],"w3-1":[1145952,4176],"w3-10":[1150128,4176],"w3-11":[1154304,4752],"w3-12":[1159056,3744],"w3-2":[1162800,4320],"w3-3":[1167120,4896],"w3-4":[1172016,4464],"w3-5":[1176480,5328],"w3-6":[1181808,4896],"w3-7":[1186704,4752],"w3-8":[1191456,5040],"w3-9":[1196496,5760],"w4-1":[1202256,3312],"w4-10":[1205568,4896],"w4-11":[1210464,4896],"w4-12":[1215360,4608],"w4-2":[1219968,4608],"w4-3":[1224576,3456],"w4-4":[1228032,4464],"w4-5":[1232496,3744],"w4-6":[1236240,4464],"w4-7":[1240704,4608],"w4-8":[1245312,4752],"w4-9":[1250064,5040],"w5-1":[1255104,3600],"w5-10":[1258704,5904],"w5-11":[1264608,5760],"w5-12":[1270368,3744],"w5-2":[1274112,4896],"w5-3":[1279008,4464],"w5-4":[1283472,3744],"w5-5":[1287216,3888],"w5-6":[1291104,5040],"w5-7":[1296144,3888],"w5-8":[1300032,4608],"w5-9":[1304640,4608],"w6-1":[1309248,4032],"w6-10":[1313280,4896],"w6-11":[1318176,5472],"w6-12":[1323648,4752],"w6-2":[1328400,4608],"w6-3":[1333008,4896],"w6-4":[1337904,4464],"w6-5":[1342368,5040],"w6-6":[1347408,5184],"w6-7":[1352592,5184],"w6-8":[1357776,4608],"w6-9":[1362384,4752],"w7-1":[1367136,4608],"w7-10":[1371744,4896],"w7-11":[1376640,4176],"w7-12":[1380816,4608],"w7-2":[1385424,5184],"w7-3":[1390608,4320],"w7-4":[1394928,4464],"w7-5":[1399392,5616],"w7-6":[1405008,5616],"w7-7":[1410624,4608],"w7-8":[1415232,4320],"w7-9":[1419552,5616],"w8-1":[1425168,3888],"w8-10":[1429056,5184],"w8-11":[1434240,5328],"w8-12":[1439568,6048],"w8-2":[1445616,4320],"w8-3":[1449936,4320],"w8-4":[1454256,4176],"w8-5":[1458432,4320],"w8-6":[1462752,4464],"w8-7":[1467216,4032],"w8-8":[1471248,6624],"w8-9":[1477872,5184],"w9-1":[1483056,4320],"w9-10":[1487376,4608],"w9-11":[1491984,4320],"w9-12":[1496304,3744],"w9-2":[1500048,3888],"w9-3":[1503936,4320],"w9-4":[1508256,4032],"w9-5":[1512288,3456],"w9-6":[1515744,5184],"w9-7":[1520928,5184],"w9-8":[1526112,4464],"w9-9":[1530576,4896]};
+const VOIX = {"l1":[0,4320],"l10":[4320,4464],"l11":[8784,4608],"l12":[13392,4608],"l13":[18000,4176],"l14":[22176,4608],"l15":[26784,4320],"l16":[31104,3888],"l17":[34992,4032],"l18":[39024,4608],"l19":[43632,4176],"l2":[47808,4032],"l20":[51840,4032],"l21":[55872,4464],"l22":[60336,4032],"l23":[64368,3744],"l24":[68112,4752],"l25":[72864,4464],"l26":[77328,4464],"l27":[81792,4176],"l28":[85968,4464],"l3":[90432,3744],"l4":[94176,3888],"l5":[98064,4896],"l6":[102960,4320],"l7":[107280,3888],"l8":[111168,4176],"l9":[115344,4608],"p1":[119952,5472],"p10":[125424,8208],"p11":[133632,6480],"p12":[140112,6192],"p13":[146304,5472],"p14":[151776,6048],"p15":[157824,7488],"p16":[165312,6912],"p17":[172224,5328],"p18":[177552,6192],"p19":[183744,6048],"p2":[189792,5904],"p20":[195696,6192],"p21":[201888,10080],"p3":[211968,6624],"p4":[218592,5184],"p5":[223776,6624],"p6":[230400,7344],"p7":[237744,8640],"p8":[246384,5760],"p9":[252144,6768],"s1-1":[258912,13824],"s1-2":[272736,9504],"s1-3":[282240,8496],"s10-1":[290736,9072],"s10-2":[299808,11952],"s10-3":[311760,9216],"s11-1":[320976,9504],"s11-2":[330480,9216],"s11-3":[339696,9504],"s12-1":[349200,11088],"s12-2":[360288,11088],"s12-3":[371376,11808],"s13-1":[383184,12384],"s13-2":[395568,10944],"s13-3":[406512,9792],"s14-1":[416304,11664],"s14-2":[427968,12096],"s14-3":[440064,9360],"s15-1":[449424,13104],"s15-2":[462528,14400],"s15-3":[476928,9072],"s16-1":[486000,11232],"s16-2":[497232,7920],"s16-3":[505152,9504],"s2-1":[514656,7488],"s2-2":[522144,7056],"s2-3":[529200,9648],"s3-1":[538848,9504],"s3-2":[548352,8208],"s3-3":[556560,10368],"s4-1":[566928,8640],"s4-2":[575568,10368],"s4-3":[585936,13392],"s5-1":[599328,13392],"s5-2":[612720,10800],"s5-3":[623520,11232],"s6-1":[634752,10656],"s6-2":[645408,12240],"s6-3":[657648,9504],"s7-1":[667152,9936],"s7-2":[677088,10224],"s7-3":[687312,15840],"s8-1":[703152,12960],"s8-2":[716112,9360],"s8-3":[725472,11664],"s9-1":[737136,9072],"s9-2":[746208,8640],"s9-3":[754848,12816],"w1-1":[767664,5040],"w1-10":[772704,4176],"w1-11":[776880,3168],"w1-12":[780048,6624],"w1-2":[786672,9216],"w1-3":[795888,7056],"w1-4":[802944,7632],"w1-5":[810576,5904],"w1-6":[816480,4320],"w1-7":[820800,4608],"w1-8":[825408,4896],"w1-9":[830304,5328],"w10-1":[835632,5472],"w10-10":[841104,5760],"w10-11":[846864,5040],"w10-12":[851904,4032],"w10-2":[855936,7056],"w10-3":[862992,6624],"w10-4":[869616,5616],"w10-5":[875232,6048],"w10-6":[881280,5040],"w10-7":[886320,4608],"w10-8":[890928,5616],"w10-9":[896544,4896],"w11-1":[901440,4320],"w11-10":[905760,4608],"w11-11":[910368,4176],"w11-12":[914544,4752],"w11-2":[919296,4320],"w11-3":[923616,4608],"w11-4":[928224,4752],"w11-5":[932976,4752],"w11-6":[937728,4320],"w11-7":[942048,4032],"w11-8":[946080,4896],"w11-9":[950976,4608],"w12-1":[955584,4752],"w12-10":[960336,4464],"w12-11":[964800,3744],"w12-12":[968544,6192],"w12-2":[974736,3600],"w12-3":[978336,5040],"w12-4":[983376,4320],"w12-5":[987696,3888],"w12-6":[991584,4464],"w12-7":[996048,4896],"w12-8":[1000944,5184],"w12-9":[1006128,4896],"w13-1":[1011024,4032],"w13-10":[1015056,3888],"w13-11":[1018944,4320],"w13-12":[1023264,3312],"w13-2":[1026576,4032],"w13-3":[1030608,4608],"w13-4":[1035216,4464],"w13-5":[1039680,4176],"w13-6":[1043856,3744],"w13-7":[1047600,4896],"w13-8":[1052496,4032],"w13-9":[1056528,3744],"w14-1":[1060272,4320],"w14-10":[1064592,4752],"w14-11":[1069344,4752],"w14-12":[1074096,5040],"w14-2":[1079136,4320],"w14-3":[1083456,3744],"w14-4":[1087200,4176],"w14-5":[1091376,4464],"w14-6":[1095840,4032],"w14-7":[1099872,4464],"w14-8":[1104336,6192],"w14-9":[1110528,4320],"w15-1":[1114848,4896],"w15-10":[1119744,3888],"w15-11":[1123632,5184],"w15-12":[1128816,5184],"w15-2":[1134000,4608],"w15-3":[1138608,4752],"w15-4":[1143360,4176],"w15-5":[1147536,4752],"w15-6":[1152288,4896],"w15-7":[1157184,4320],"w15-8":[1161504,4608],"w15-9":[1166112,4320],"w16-1":[1170432,4176],"w16-10":[1174608,7488],"w16-11":[1182096,7632],"w16-12":[1189728,4896],"w16-2":[1194624,5040],"w16-3":[1199664,4752],"w16-4":[1204416,4896],"w16-5":[1209312,4464],"w16-6":[1213776,4896],"w16-7":[1218672,4176],"w16-8":[1222848,4896],"w16-9":[1227744,4464],"w2-1":[1232208,4176],"w2-10":[1236384,4464],"w2-11":[1240848,5328],"w2-12":[1246176,6048],"w2-2":[1252224,4032],"w2-3":[1256256,4032],"w2-4":[1260288,3888],"w2-5":[1264176,3744],"w2-6":[1267920,4176],"w2-7":[1272096,3600],"w2-8":[1275696,5040],"w2-9":[1280736,4176],"w3-1":[1284912,4176],"w3-10":[1289088,4176],"w3-11":[1293264,4752],"w3-12":[1298016,3744],"w3-2":[1301760,4320],"w3-3":[1306080,4896],"w3-4":[1310976,4464],"w3-5":[1315440,5328],"w3-6":[1320768,4896],"w3-7":[1325664,4752],"w3-8":[1330416,5040],"w3-9":[1335456,5760],"w4-1":[1341216,3312],"w4-10":[1344528,4896],"w4-11":[1349424,4896],"w4-12":[1354320,4608],"w4-2":[1358928,4608],"w4-3":[1363536,3456],"w4-4":[1366992,4464],"w4-5":[1371456,3744],"w4-6":[1375200,4464],"w4-7":[1379664,4608],"w4-8":[1384272,4752],"w4-9":[1389024,5040],"w5-1":[1394064,3600],"w5-10":[1397664,5904],"w5-11":[1403568,5760],"w5-12":[1409328,3744],"w5-2":[1413072,4896],"w5-3":[1417968,4464],"w5-4":[1422432,3744],"w5-5":[1426176,3888],"w5-6":[1430064,5040],"w5-7":[1435104,3888],"w5-8":[1438992,4608],"w5-9":[1443600,4608],"w6-1":[1448208,4032],"w6-10":[1452240,4896],"w6-11":[1457136,5472],"w6-12":[1462608,4752],"w6-2":[1467360,4608],"w6-3":[1471968,4896],"w6-4":[1476864,4464],"w6-5":[1481328,5040],"w6-6":[1486368,5184],"w6-7":[1491552,5184],"w6-8":[1496736,4608],"w6-9":[1501344,4752],"w7-1":[1506096,4608],"w7-10":[1510704,4896],"w7-11":[1515600,4176],"w7-12":[1519776,4608],"w7-2":[1524384,5184],"w7-3":[1529568,4320],"w7-4":[1533888,4464],"w7-5":[1538352,5616],"w7-6":[1543968,5616],"w7-7":[1549584,4608],"w7-8":[1554192,4320],"w7-9":[1558512,5616],"w8-1":[1564128,3888],"w8-10":[1568016,5184],"w8-11":[1573200,5328],"w8-12":[1578528,6048],"w8-2":[1584576,4320],"w8-3":[1588896,4320],"w8-4":[1593216,4176],"w8-5":[1597392,4320],"w8-6":[1601712,4464],"w8-7":[1606176,4032],"w8-8":[1610208,6624],"w8-9":[1616832,5184],"w9-1":[1622016,4320],"w9-10":[1626336,4608],"w9-11":[1630944,4320],"w9-12":[1635264,3744],"w9-2":[1639008,3888],"w9-3":[1642896,4320],"w9-4":[1647216,4032],"w9-5":[1651248,3456],"w9-6":[1654704,5184],"w9-7":[1659888,5184],"w9-8":[1665072,4464],"w9-9":[1669536,4896],"y10a":[1674432,4032],"y10i":[1678464,3744],"y10u":[1682208,4032],"y11a":[1686240,4032],"y11i":[1690272,4032],"y11u":[1694304,3456],"y12a":[1697760,4032],"y12i":[1701792,4464],"y12u":[1706256,3744],"y13a":[1710000,4032],"y13i":[1714032,4176],"y13u":[1718208,4752],"y14i":[1722960,3456],"y14u":[1726416,3456],"y15a":[1729872,3456],"y15i":[1733328,3168],"y15u":[1736496,3312],"y16i":[1739808,4032],"y16u":[1743840,3456],"y17a":[1747296,4608],"y17i":[1751904,3744],"y17u":[1755648,3888],"y18a":[1759536,3744],"y18i":[1763280,4320],"y18u":[1767600,4176],"y19a":[1771776,4320],"y19i":[1776096,3888],"y19u":[1779984,4608],"y1a":[1784592,3600],"y1i":[1788192,3744],"y1u":[1791936,3888],"y20a":[1795824,4464],"y20i":[1800288,3744],"y20u":[1804032,3888],"y21a":[1807920,3600],"y21i":[1811520,3600],"y21u":[1815120,3888],"y22a":[1819008,3168],"y22i":[1822176,4032],"y22u":[1826208,4032],"y23a":[1830240,3888],"y23i":[1834128,4320],"y23u":[1838448,3600],"y24a":[1842048,3600],"y24i":[1845648,4608],"y24u":[1850256,3744],"y25a":[1854000,3888],"y25i":[1857888,3744],"y25u":[1861632,3312],"y26a":[1864944,3888],"y26i":[1868832,3600],"y27a":[1872432,4464],"y27u":[1876896,3744],"y2a":[1880640,3312],"y2i":[1883952,2880],"y2u":[1886832,3168],"y3a":[1890000,3888],"y3i":[1893888,3456],"y3u":[1897344,3312],"y4a":[1900656,3744],"y4i":[1904400,4464],"y4u":[1908864,3312],"y5a":[1912176,4608],"y5i":[1916784,5184],"y6a":[1921968,4176],"y6i":[1926144,3312],"y6u":[1929456,5040],"y7a":[1934496,4608],"y7i":[1939104,4752],"y7u":[1943856,4320],"y8a":[1948176,4032],"y8i":[1952208,3888],"y8u":[1956096,3888],"y9a":[1959984,3456],"y9i":[1963440,4320],"y9u":[1967760,3600]};
 const player = new Audio(); player.preload = "auto"; player.preservesPitch = player.webkitPreservesPitch = true;
 let vBuf = null, vLoading = null, vState = "loading", unlocked = false, vToken = 0; const vUrl = {};
 function loadVoix(){
   if(vBuf) return Promise.resolve(vBuf);
-  return vLoading = vLoading || fetch("voix.bin?v=1").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ vBuf = b; vState = "ready"; return b; }).catch(e=>{ vLoading = null; vState = "failed"; throw e; }).finally(voiceNote);
+  return vLoading = vLoading || fetch("voix.bin?v=2").then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ vBuf = b; vState = "ready"; return b; }).catch(e=>{ vLoading = null; vState = "failed"; throw e; }).finally(voiceNote);
 }
 const clip = id => vUrl[id] || (vUrl[id] = URL.createObjectURL(new Blob([vBuf.slice(VOIX[id][0], VOIX[id][0]+VOIX[id][1])],{type:"audio/mpeg"})));
 /* silence d'un dixième de seconde, joué au premier toucher pour autoriser la lecture automatique */
@@ -610,6 +713,7 @@ const SILENCE = (()=>{ const n = 800, b = new Uint8Array(44+n).fill(128), d = ne
 function unlock(){ if(unlocked) return; unlocked = true; if(player.src) return; player.src = SILENCE; const p = player.play(); p && p.catch(()=>{ unlocked = false; }); }
 ["touchend","click"].forEach(e=>document.addEventListener(e, unlock, {capture:true, passive:true}));
 function say(id, quiet){
+  if(!VOIX[id]) return;
   const go = ()=>{ player.src = clip(id); player.playbackRate = player.defaultPlaybackRate = S.set.slow ? .7 : 1; return player.play(); };
   const t = ++vToken, fail = e=>{ if(!quiet && !(e && e.name==="AbortError")) toast("Lecture impossible. Vérifie ta connexion, puis réessaie."); };
   if(vBuf) return go().catch(fail);
@@ -645,7 +749,6 @@ function grade(id, ok){
   else if(it.due<=t){ it.b = Math.min(6, it.b+1); it.due = addDays(t, GAPS[it.b]); }
   save("items"); save("days");
 }
-const isPhrase = id => id[0]==="s";
 const learned = () => WORDS.filter(w=>S.items[w.id]);
 const dueItems = () => { const t = today(); return Object.keys(S.items).filter(id=>BY_ID[id] && S.items[id].due<=t).sort((a,b)=>S.items[a].b-S.items[b].b || (S.items[a].due<S.items[b].due?-1:1)); };
 const xpOf = d => (S.days[d]||{}).xp||0;
@@ -653,14 +756,139 @@ function streak(){ let d = today(), n = 0; if(!xpOf(d)) d = addDays(d,-1); while
 function bestStreak(){ const ds = Object.keys(S.days).filter(xpOf).sort(); let b=0,c=0,p=null; ds.forEach(d=>{ c = (p && addDays(p,1)===d) ? c+1 : 1; p = d; b = Math.max(b,c); }); return b; }
 const lessonIds = ci => [1,2,3].map(n=>`c${ci+1}-${n}`);
 function lessonInfo(id){
-  if(id[0]==="a"){ const g = +id.slice(1)-1; return {id, title:LETTER_GROUPS[g].map(i=>LETTERS[i][0]).join(" "), alpha:true, g, pal:pal(g)}; }
   const [c,n] = id.slice(1).split("-").map(Number); const ci = c-1;
   return {id, ci, n, chap:CHAPTERS[ci], title:n===3?"Phrases":`Mots ${n===1?"1 à 6":"7 à 12"}`, words: n<3 ? WORDS.filter(w=>w.c===ci).slice((n-1)*6, n*6) : [], pal:pal(ci+1)};
 }
+/* prochaine étape : le parcours d'abord, les chapitres ensuite */
 function nextLesson(){
-  for(let ci=0;ci<CHAPTERS.length;ci++) for(const id of lessonIds(ci)) if(!S.done[id]) return lessonInfo(id);
+  const p = curStep(); if(p) return {id:p.id, top:`Niveau ${p.li+1}, ${PATH[p.li].fr.toLowerCase()}`, title:pTitle(p), ar:PATH[p.li].ar, first:p.i===0};
+  for(let ci=0;ci<CHAPTERS.length;ci++) for(const id of lessonIds(ci)) if(!S.done[id]){ const L = lessonInfo(id); return {id, ci, top:L.chap.fr, title:L.title, ar:L.chap.ar}; }
   return null;
 }
+
+/* ============ PARCOURS : logique ============ */
+PHR.forEach(p=>{ BY_ID[p[0]] = {id:p[0], c:-1, ar:p[1], tr:p[2], fr:p[3], alt:[], phrase:true, note:""}; });
+const PSTEPS = PATH.flatMap((L,li)=>[...L.s.map((s,k)=>({id:`p${li+1}-${k+1}`, li, k, s})), {id:`p${li+1}-t`, li, k:L.s.length, test:true}]);
+PSTEPS.forEach((p,i)=>{ p.i = i; });
+const pStep = id => PSTEPS.find(p=>p.id===id);
+const curStep = () => PSTEPS.find(p=>!S.done[p.id]) || null;
+const isOpen = p => { const c = curStep(); return !c || !!S.done[p.id] || p.i===c.i; };
+const pTitle = p => p.test ? "Bilan du niveau" : p.s.t;
+const itemsOf = st => [...(st.l||[]).map(i=>LET[i]), ...(st.w||[]).map(i=>BY_ID[i]), ...(st.p||[]).map(i=>BY_ID[i])];
+const levelItems = li => [...new Set(PATH[li].s.flatMap(itemsOf))];
+/* un mot est « lisible » quand toutes ses lettres ont été vues */
+const baseLetters = t => [...bare(t).replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/[ءؤئة؟ ]/g,"")];
+const letterKnown = c => { const l = LET.find(x=>x.ar===c); return !l || !!S.items[l.id]; };
+const readable = w => baseLetters(w.ar).every(letterKnown);
+const met = () => Object.keys(S.items).map(id=>BY_ID[id]).filter(Boolean);
+/* mauvaises réponses : d'abord ce qui a déjà été vu, jamais un mot sorti de nulle part si on peut l'éviter */
+function choices(w, n, key){
+  const kind = x => x.letter?"l":x.phrase?"p":"w", kd = kind(w), mine = (ses&&ses.pool||[]).filter(x=>kind(x)===kd), seen = new Set([w[key]]), out = [];
+  const more = kd==="l" ? LET.filter(l=>S.items[l.id]) : met().filter(x=>kind(x)===kd), rest = kd==="l" ? LET.slice(0,8) : PATH.slice(0,3).flatMap((_,i)=>levelItems(i)).filter(x=>kind(x)===kd);
+  const L = [...shuffle(mine), ...shuffle(more)], base = L.length; L.push(...shuffle(rest));
+  for(let i=0;i<L.length;i++){ const x = L[i]; if(out.length>=n || (i>=base && out.length)) break; if(x.id===w.id || seen.has(x[key]) || x.tr===w.tr || x.fr && (x.fr.includes(w.fr)||w.fr.includes(x.fr))) continue; seen.add(x[key]); out.push(x); }
+  return shuffle([w,...out]);
+}
+/* découpe un mot en morceaux lisibles : بَاب -> b, â, b */
+function chunks(ar){
+  const cl = ar.match(/[^\u064B-\u0652\u0670][\u064B-\u0652\u0670]*/g).filter(c=>c.trim()), out = [];
+  cl.forEach((c,i)=>{ const b = c[0], m = c.slice(1), prev = cl[i-1]||"", nx = cl[i+1]||"", nb = nx[0], nm = nx.slice(1);
+    let v = m.includes("\u064E")?"a":m.includes("\u064F")?"ou":m.includes("\u0650")?"i":"", s;
+    if((v==="a"&&(nb==="ا"||nb==="ة"||nb==="ى")&&!nm)||(v==="ou"&&nb==="و"&&!nm)||(v==="i"&&nb==="ي"&&!nm)) v = "";
+    if(b==="ا"&&!m) s = i?"â":"a"; else if(b==="ى") s = "â"; else if(b==="ة") s = "a"; else if(b==="ي"&&!m&&prev.includes("\u0650")) s = "î"; else if(b==="و"&&!m&&prev.includes("\u064F")) s = "oû";
+    else if("أإا".includes(b)) s = v || (i?"'":"a"); else if(b==="آ") s = "â"; else if("ءئؤ".includes(b)) s = "'"+v; else { const L = LET.find(l=>l.ar===b), t = L ? L.tr.split(",")[0] : b; s = (m.includes("\u0651")?t+t:t)+v; }
+    out.push({ar:c, s, l:LET.find(l=>l.ar===("أإآ".includes(b)?"ا":b))}); });
+  return out;
+}
+/* syllabes disponibles selon les voyelles longues déjà apprises */
+const syls = l => [["a","َا","â"],["u","ُو","oû"],["i","ِي","î"]].filter(([v])=>VOIX[`y${l.i}${v}`] && (v==="a" || letterKnown(v==="u"?"و":"ي") || (ses&&ses.pool||[]).some(x=>x.ar===(v==="u"?"و":"ي")))).map(([v,m,t])=>({id:`y${l.i}${v}`, ar:l.ar+m, tr:l.tr.split(",")[0]+t}));
+
+function buildStep(p){
+  const st = p.s, again = !!S.done[p.id], out = [], L = (st.l||[]).map(i=>LET[i]), W = (st.w||[]).map(i=>BY_ID[i]), P = (st.p||[]).map(i=>BY_ID[i]);
+  const before = PSTEPS.slice(0,p.i).filter(x=>!x.test).flatMap(x=>itemsOf(x.s)).filter(x=>S.items[x.id] && ![...L,...W,...P].includes(x));
+  const warm = shuffle(before.filter(x=>L.length ? x.letter : !x.letter && !x.phrase)).sort((a,b)=>S.items[a.id].b-S.items[b.id].b).slice(0,2);
+  if(st.tip && !again) out.push({t:"tip", tip:st.tip});
+  warm.forEach(w=>out.push(w.letter ? {t:"pick",q:"ar",a:"name",w,n:2} : {t:"pick",q:"snd",a:"fr",w,n:2}));
+  if(L.length){
+    L.forEach(l=>{ if(!again) out.push({t:"li",w:l}); out.push({t:"trace",w:l}); });
+    L.forEach(l=>out.push({t:"pick",q:"ar",a:"name",w:l,n:1})); shuffle(L).forEach(l=>out.push({t:"pick",q:"snd",a:"ar",w:l,n:2}));
+    L.filter(l=>l.i).forEach(l=>out.push({t:"syl",l}));
+    W.forEach((w,i)=>{ out.push({t:"blend",w}); out.push({t:"pick",q:"ar",a:i?"fr":"tr",w,n:i?2:1}); });
+    if(W.length>1) out.push({t:"pick",q:"fr",a:"ar",w:W[0],n:1});
+  } else {
+    W.forEach((w,i)=>{ if(!again) out.push({t:"intro",w,oral:true}); out.push({t:"pick",q:"snd",a:"fr",w,n:i?2:1}); if(i) out.push({t:"pick",q:"fr",a:"tr",w:W[i-1],n:1}); });
+    P.forEach((w,i)=>{ if(!again) out.push({t:"intro",w,oral:true}); out.push({t:"pick",q:"snd",a:"fr",w,n:i?2:1}); out.push({t:"porder",w}); });
+    const m = [...W,...warm].slice(0,3); if(m.length===3) out.push({t:"match",ws:m,oral:true});
+    shuffle([...W,...P]).slice(0,P.length?2:3).forEach(w=>out.push({t:"pick",q:"fr",a:"tr",w,n:2}));
+  }
+  return {id:p.id, title:pTitle(p), steps:out, pool:[...L,...W,...P], kind:"lesson"};
+}
+function buildTest(li, skip){
+  const read = new Set(PATH[li].s.filter(s=>s.l).flatMap(s=>s.w)), all = levelItems(li); let q = shuffle(all); while(q.length<10) q = [...q, ...shuffle(all)]; q = q.slice(0,10);
+  return {id:`p${li+1}-t`, li, skip, title:"Bilan", pool:all, kind:"test", steps:q.map((w,i)=> w.letter ? {t:"pick",q:i%2?"ar":"snd",a:i%2?"name":"ar",w,n:2} : read.has(w.id) && i%2 ? {t:"pick",q:"ar",a:"fr",w,n:2} : i%3===2 ? {t:"pick",q:"fr",a:"tr",w,n:2} : {t:"pick",q:"snd",a:"fr",w,n:2})};
+}
+function endTest(){
+  const ok = ses.right/ses.asked>=.7, li = ses.li, L = PATH[li], n = ses.right, t = ses.asked;
+  if(ok){
+    ses.xp += 20; gainXP(20); (ses.skip ? PSTEPS.filter(p=>p.li<=li) : [pStep(ses.id)]).forEach(p=>{ const d = S.done[p.id]||{n:0,best:0}; d.n++; d.best = Math.max(d.best, Math.round(n/t*100)); d.date = today(); S.done[p.id] = d; }); save("done");
+    if(ses.skip) for(let k=0;k<=li;k++) levelItems(k).forEach((w,i)=>{ if(!S.items[w.id]) S.items[w.id] = {b:2, due:addDays(today(), 1+i%5), ok:0, ko:0}; }); save("items");
+  }
+  dayRec().n++; save("days"); const nx = curStep();
+  endPoster(ok ? {ar:"ممتاز", lat:`Niveau ${li+1} terminé`, sub:`Tu sais maintenant ${L.can}.`, res:[[`${n}/${t}`,"bonnes réponses"],["+"+ses.xp,"points"],[streak(),"de série"]], next:nx}
+    : {ar:"يلا", lat:"Pas encore", sub:"Il faut 7 bonnes réponses sur 10. Refais une leçon du niveau, puis retente.", res:[[`${n}/${t}`,"bonnes réponses"],["+"+ses.xp,"points"],[streak(),"de série"]], again:()=>startSession(buildTest(li, ses_skip))});
+}
+let ses_skip = false;
+
+function vPath(){
+  const cur = curStep(), nd = PSTEPS.filter(p=>S.done[p.id]).length;
+  return head("طريق","Parcours", cur ? `${nd} étapes sur ${PSTEPS.length}` : "Parcours terminé, bravo") + `<main>${PATH.map((L,li)=>{
+    const ps = PSTEPS.filter(p=>p.li===li), k = ps.filter(p=>S.done[p.id]).length, now = cur && cur.li===li, lock = cur && li>cur.li;
+    return `<details class="block lev ${now?"now":""} ${lock?"lock":""}" ${now?"open":""}><summary><span><small>Niveau ${li+1}</small><b>${L.fr}</b>${nuq(k,ps.length)}</span><span class="big" lang="ar" aria-hidden="true">${L.ar}</span></summary>
+      <p class="muted" style="margin-bottom:16px">À la fin, tu sauras ${L.can}.</p>
+      ${ps.map(p=>{ const d = S.done[p.id], o = isOpen(p); return `<button class="lesson ${d?"done":""} ${o&&!d?"go1":""} ${o?"":"off"}" data-lesson="${p.id}"><span class="n">${d?I.check:p.test?"★":p.k+1}</span><div><b>${pTitle(p)}</b><span>${p.test?"10 questions, 7 pour passer":p.s.l?"2 lettres et "+(p.s.w.length>1?"2 mots":"1 mot"):p.s.w&&p.s.p?"À l'oreille et à dire":p.s.p?"Petites phrases":"À l'oreille"}</span></div>${o?I.chev:""}</button>`; }).join("")}
+      ${cur&&li>=cur.li?`<button class="btn" style="margin-top:14px;font-size:15px" data-skip="${li}">${li===cur.li?"Je connais déjà ce niveau":"Commencer à partir d'ici"}</button>`:""}</details>`; }).join("")}
+    <button class="block next" data-go="lib" style="width:100%;margin-top:4px"><span><small>Après le parcours</small><h2>Tous les chapitres</h2><p>192 mots par thème, à ton rythme. Plus difficile.</p></span><span class="go">${I.next}</span></button></main>`;
+}
+
+/* ---- écrans du parcours ---- */
+const PX = {
+  tip(s,b){ b.innerHTML = `<div class="grow"></div><div class="tipbox"><h2>${s.tip[0]}</h2><p>${s.tip[1]}</p></div><div class="grow"></div><button class="btn main">Compris</button>`; $(".btn",b).onclick = nextStep; },
+  li(s,b){
+    const w = s.w, nj = NO_JOIN.includes(w.ar); b.className = "s-body flush";
+    b.innerHTML = `<div class="intro"><div class="mid"><button class="ar" lang="ar" dir="rtl" data-fit="${innerHeight<700?110:180},60">${w.ar}</button></div><div class="inf"><h2>${w.name}</h2><p class="tr">${w.tr}</p><p>${cap(w.snd)}.</p></div><p class="muted" style="text-align:center">${nj?"Elle ne s'attache qu'à la lettre d'avant.":"La même lettre, selon sa place dans le mot"}</p>${formsHtml(w.ar)}<div class="act"><button class="hear" aria-label="Écouter">${I.sound}</button><button class="btn main">Continuer</button></div></div>`;
+    $(".hear",b).onclick = $(".mid button",b).onclick = ()=>sayItem(w); $(".act .btn",b).onclick = nextStep; autoSay(w);
+  },
+  syl(s,b){
+    const a = syls(s.l); if(!a.length) return nextStep();
+    b.innerHTML = `<p class="ask">Avec une voyelle longue</p><p class="muted" style="margin:-6px 0 16px">Touche chaque syllabe et répète.</p><div class="syls">${a.map(y=>`<button data-y="${y.id}">${AR(y.ar)}<span>${y.tr}</span></button>`).join("")}</div><div class="grow"></div><button class="btn main">Continuer</button>`;
+    $$("[data-y]",b).forEach(e=>e.onclick = ()=>{ e.classList.add("heard"); say(e.dataset.y); }); $(".btn",b).onclick = nextStep;
+  },
+  blend(s,b){
+    const w = s.w, c = chunks(w.ar); let on = 0;
+    b.innerHTML = `<p class="ask">Lis le mot, de droite à gauche</p><div class="blend"><div class="tiles2">${c.map((x,i)=>`<button data-i="${i}">${AR(x.ar)}<span></span></button>`).join("")}</div><div class="whole" hidden>${AR(w.ar)}<h2>${w.tr}</h2><p>${cap(w.fr)}</p></div></div><p class="muted" id="bh" style="text-align:center">Touche les lettres dans l'ordre, en commençant à droite.</p><div class="grow"></div><button class="btn main" id="bgo" disabled>Assembler</button>`;
+    const T = $$(".tiles2 button",b), mark = ()=>T.forEach((e,i)=>e.classList.toggle("cur",i===on)); mark();
+    T.forEach((e,i)=>e.onclick = ()=>{ if(i<=on){ if(c[i].l) say(c[i].l.id, true); $("span:last-child",e).textContent = c[i].s; e.classList.add("heard"); if(i===on){ on++; mark(); if(on===T.length){ $("#bgo").disabled = false; $("#bh").textContent = "Maintenant, colle les sons ensemble."; } } } else { T[on].classList.remove("shake"); void T[on].offsetWidth; T[on].classList.add("shake"); } });
+    $("#bgo").onclick = ()=>{ $(".tiles2",b).classList.add("joined"); $(".whole",b).hidden = false; $("#bh").textContent = "Répète-le à voix haute."; say(w.id, true); $("#bgo").textContent = "Continuer"; $("#bgo").onclick = nextStep; };
+  },
+  /* question douce : après une erreur on réécoute et on réessaie */
+  pick(s,b){
+    const w = s.w, one = ses.kind==="test", ops = choices(w, s.n, s.a==="name"?"name":s.a), voice = hasVoice();
+    const P = {snd:{fr:"Qu'est-ce que tu entends ?",ar:"Quelle lettre entends-tu ?",tr:"Qu'est-ce que tu entends ?"},fr:{tr:"Comment dit-on…",ar:"Trouve le mot"},ar:{name:"Quelle est cette lettre ?",tr:"Comment se lit ce mot ?",fr:"Que veut dire ce mot ?"}};
+    const stim = s.q==="snd" ? `<button class="ear" aria-label="Réécouter">${I.sound}</button>${(s.a!=="tr"&&!w.letter)||!voice?`<span class="tr big2">${w.letter?w.name:w.tr}</span>`:""}` : s.q==="fr" ? `<span class="fr">${cap(w.fr)}</span>` : `<button class="ar" lang="ar" dir="rtl" data-fit="${w.letter?150:92},30">${w.ar}</button>`;
+    const lab = o => s.a==="ar" ? AR(o.ar) : s.a==="name" ? `${o.name}<span style="opacity:.65;font-weight:400">${o.tr}</span>` : s.a==="tr" ? o.tr : cap(o.fr);
+    b.innerHTML = `<p class="ask">${P[s.q][s.a]}</p><div class="poster stim c1">${stim}</div><p class="muted help" id="ph">${s.q==="ar"&&!w.letter?"Besoin d'aide ? Touche le mot pour l'entendre.":""}</p><div class="opts ${s.a==="ar"?"two":""}">${ops.map((o,i)=>`<button class="opt" data-i="${i}">${lab(o)}</button>`).join("")}</div><div class="grow"></div>`;
+    const E = $$(".opt",b); let miss = false; const hear = $(".ear",b)||$(".stim .ar",b); if(hear) hear.onclick = ()=>sayItem(w); if(s.q==="snd") say(w.id, true);
+    const end = ok=>{ E.forEach((x,i)=>{ x.disabled = true; x.classList.add(ops[i]===w?"ok":"off"); }); answered(s,ok); if(s.q!=="snd") autoSay(w); feedback(ok,w,b,miss&&!one?"Voilà, c'est ça":null); };
+    E.forEach((el,i)=>el.onclick = ()=>{ if(ops[i]===w) return end(!miss); if(one){ el.classList.add("ko"); return end(false); } miss = true; el.disabled = true; el.classList.add("ko","shake"); tone(false); $("#ph").textContent = `Ça, c'est « ${ops[i].letter?ops[i].name:s.a==="fr"?ops[i].tr:ops[i].fr} ». Essaie encore.`; if(s.q==="snd") setTimeout(()=>{ if(ses&&ses.steps[ses.i]===s) say(w.id,true); },450); });
+  },
+  porder(s,b){
+    const w = s.w, tk = w.tr.replace(/,/g,"").split(" "), ok0 = [tk.join(" "), ...(w.alt||[]).map(p=>p.map(i=>tk[i]).join(" "))]; let tiles = shuffle(tk), ans = []; if(tiles.join()===tk.join()) tiles = [...tk].reverse(); let miss = false;
+    b.innerHTML = `<p class="ask">Construis la phrase</p><div class="poster stim c1" style="max-height:200px"><span class="fr" style="font-size:28px">${cap(w.fr)}</span></div><p class="muted help" id="ph"></p><div class="answer" style="direction:ltr"></div><div class="chips" style="direction:ltr">${tiles.map((c,i)=>`<button class="chip tx" data-i="${i}">${c}</button>`).join("")}</div><div class="grow"></div><div class="row2" style="margin-top:14px"><button class="btn" id="hp">${I.sound}Indice</button><button class="btn main" id="okb" disabled>Valider</button></div>`;
+    const A = $(".answer",b), draw = ()=>{ A.innerHTML = ans.map(i=>`<button class="chip tx" data-r="${i}">${tiles[i]}</button>`).join(""); $$(".chips .chip",b).forEach((c,i)=>c.classList.toggle("used",ans.includes(i))); $("#okb").disabled = ans.length<tk.length; $$("[data-r]",A).forEach(c=>c.onclick = ()=>{ ans = ans.filter(x=>x!==+c.dataset.r); draw(); }); };
+    $$(".chips .chip",b).forEach(c=>c.onclick = ()=>{ ans.push(+c.dataset.i); draw(); }); $("#hp").onclick = ()=>sayItem(w);
+    $("#okb").onclick = ()=>{ if(ok0.includes(ans.map(i=>tiles[i]).join(" "))){ $$(".chip",b).forEach(c=>c.disabled = true); $(".row2",b).remove(); answered(s,!miss); autoSay(w); feedback(!miss,w,b,miss?"Voilà, c'est ça":null); } else { miss = true; tone(false); $("#ph").textContent = "Pas dans cet ordre. Écoute l'indice."; ans = []; draw(); say(w.id,true); } }; draw();
+  },
+};
 
 /* ============ NOTIFICATION ET POPUP ============ */
 let toastT;
@@ -678,14 +906,15 @@ function ask(title, text, yes, fn){
 }
 
 /* ============ STRUCTURE ET MENU ============ */
-const NAV = [{id:"home",label:"Accueil",icon:I.home},{id:"learn",label:"Leçons",icon:I.book},{id:"alpha",label:"Alphabet",icon:I.alpha},{id:"play",label:"Jouer",icon:I.play}];
+const NAV = [{id:"home",label:"Accueil",icon:I.home},{id:"learn",label:"Parcours",icon:I.book},{id:"alpha",label:"Alphabet",icon:I.alpha},{id:"play",label:"Jouer",icon:I.play}];
 $("#nav").innerHTML = `<nav class="tabbar">${NAV.map(n=>`<button data-go="${n.id}" aria-label="${n.label}">${n.icon}</button>`).join("")}</nav><button class="bubble" data-go="stats" aria-label="Statistiques">${I.stats}</button>`;
-function go(id){ if(id===screen && !chapOpen) { window.scrollTo({top:0,behavior:"smooth"}); return; } screen = id; chapOpen = null; window.scrollTo(0,0); render(); }
+const navOf = () => screen==="lib" ? "learn" : screen;
+function go(id){ if(id===screen && chapOpen===null) { window.scrollTo({top:0,behavior:"smooth"}); return; } screen = id; chapOpen = null; window.scrollTo(0,0); render(); }
 function render(){
-  const V = {home:vHome, learn:vLearn, alpha:vAlpha, play:vPlay, stats:vStats, settings:vSettings, log:vLog};
+  const V = {home:vHome, learn:vPath, lib:vLearn, alpha:vAlpha, play:vPlay, stats:vStats, settings:vSettings, log:vLog};
     $("#view").innerHTML = V[screen]();
   fit($("#view"));
-  $$("#nav [data-go]").forEach(b=>b.classList.toggle("active", b.dataset.go===screen));
+  $$("#nav [data-go]").forEach(b=>b.classList.toggle("active", b.dataset.go===navOf()));
   adoptGlass(); syncGlass();
   if(screen==="settings") bindSettings();
 }
@@ -695,7 +924,7 @@ const nuq = (n, t) => `<span class="nq" role="img" aria-label="${n} sur ${t}">${
 /* ---- verre liquide (glass-lib.js, facultatif) ---- */
 let glassState = "idle";
 const glassOn = () => getLS(GLASS_KEY,"lib")==="lib";
-const glassProps = () => ({items:NAV, active:NAV.findIndex(n=>n.id===screen), statsActive:screen==="stats", statsIcon:I.stats, statsLabel:"Statistiques", showLabels:false, intensity:5, onNavigate:go});
+const glassProps = () => ({items:NAV, active:NAV.findIndex(n=>n.id===navOf()), statsActive:screen==="stats", statsIcon:I.stats, statsLabel:"Statistiques", showLabels:false, intensity:5, onNavigate:go});
 function adoptGlass(){ if(glassOn() && window.SportGlass) window.SportGlass.adopt($("#view")); }
 function syncGlass(){ if(window.SportGlass && window.SportGlass.mounted) window.SportGlass.update(glassProps()); }
 function mountGlass(){
@@ -721,14 +950,14 @@ function vHome(){
   const mode = p>=1?"done":xp>0?"going":(st>1?"risk":"cold"), mot = MOTIV[mode][n%MOTIV[mode].length];
   const mon = addDays(today(), -((new Date().getDay()+6)%7));
   return `<div class="hero-top"><div class="brand">${sunSvg()}Yalla</div><button class="round" id="gear" data-glass="btn" data-go="settings" title="Réglages">${I.gear}</button></div><main>
-  <button class="poster sol hero" data-say="${w.id}" aria-label="Mot du jour : ${w.fr}. Écouter"><span>Mot du jour</span><span class="big" lang="ar" data-fit="132,64">${plain(w.ar)}</span><span class="hf"><span><b>${cap(w.fr)}</b>${w.tr}</span><span class="ico">${I.sound}</span></span></button>
+  ${nx?`<button class="poster sol hero" data-lesson="${nx.id}"><span>${nx.top}</span><span class="big" lang="ar" aria-hidden="true" data-fit="124,64">${nx.ar}</span><span class="hf"><span><b>${nx.title}</b>${nx.first?"Commence ici, sans rien connaître":"Continuer, 3 minutes"}</span><span class="ico">${I.next}</span></span></button>`:""}
   <section class="block"><div class="today">
     <div class="sun ${p>=1?"full":""}" role="img" aria-label="${Math.round(p*100)} % de l'objectif">${sunSvg("s0")}${sunSvg("s1", `style="-webkit-mask:conic-gradient(#000 ${p*360}deg,transparent 0);mask:conic-gradient(#000 ${p*360}deg,transparent 0)"`)}</div>
     <div><h2>${p>=1?"Objectif rempli":`${xp} points sur ${goal}`}</h2><p class="muted">${mot}</p></div></div>
     <div class="week">${["L","M","M","J","V","S","D"].map((l,i)=>{ const d = addDays(mon,i), x = xpOf(d); return `<div class="${x?"on":""} ${d===today()?"now":""}"><i style="--s:${x?Math.min(26,11+x/goal*15).toFixed(0):7}px"></i>${l}</div>`; }).join("")}</div>
     <p class="muted" style="text-align:center;margin-top:10px">${st?`Série de ${pl(st,"jour")}`:"Une leçon aujourd'hui lance ta série"}</p>
   </section>
-  ${nx?`<button class="poster c1 next" data-lesson="${nx.id}"><span><small>Prochaine leçon</small><h2>${nx.chap.fr}</h2><p>${nx.title}</p></span><span class="go">${I.next}</span></button>`:""}
+  <button class="block wod" data-say="${w.id}"><span><small>Mot du jour</small><b>${cap(w.fr)}</b><small>${w.tr}</small></span>${AR(show(w))}<span class="spk">${I.sound}</span></button>
   <section class="block"><h2>${due?`${pl(due,"élément")} à réviser`:"Rien à réviser"}</h2><p class="muted" style="margin-bottom:14px">${due?"Ils sont sur le point de s'effacer. C'est le meilleur moment pour les revoir.":Object.keys(S.items).length?"Tes mots reviendront ici juste avant que tu les oublies.":"Termine une leçon : ses mots reviendront ici au bon moment."}</p>${due?`<button class="btn main" data-review>Réviser</button>`:""}</section>
   </main>`;
 }
@@ -737,12 +966,12 @@ function vHome(){
 function vLearn(){
   if(chapOpen!==null) return vChapter(chapOpen);
   const nx = nextLesson(), nd = CHAPTERS.reduce((a,_,i)=>a+lessonIds(i).filter(x=>S.done[x]).length,0);
-  return head("دروس","Leçons",`${pl(nd,"leçon terminée","leçons terminées")} sur ${CHAPTERS.length*3}`) + `<main><section class="block chaps">${CHAPTERS.map((c,i)=>{ const k = lessonIds(i).filter(x=>S.done[x]).length;
+  return head("دروس","Chapitres",`${pl(nd,"leçon terminée","leçons terminées")} sur ${CHAPTERS.length*3}. À garder pour après le parcours.`,"learn") + `<main><section class="block chaps">${CHAPTERS.map((c,i)=>{ const k = lessonIds(i).filter(x=>S.done[x]).length;
     return `<button class="chap ${nx&&nx.ci===i?"cur":""}" data-chap="${i}" aria-label="${c.fr}, ${k} leçons sur 3"><span><b>${c.fr}</b>${nuq(k,3)}</span><span class="big" lang="ar" aria-hidden="true">${c.ar}</span></button>`; }).join("")}</section></main>`;
 }
 function vChapter(i){
   const c = CHAPTERS[i];
-  return head(c.ar, c.fr, `Chapitre ${i+1}`, "learn") + `<main><section class="block">${lessonIds(i).map((id,k)=>{ const L = lessonInfo(id), d = S.done[id];
+  return head(c.ar, c.fr, `Chapitre ${i+1}`, "lib") + `<main><section class="block">${lessonIds(i).map((id,k)=>{ const L = lessonInfo(id), d = S.done[id];
     return `<button class="lesson ${d?"done":""}" data-lesson="${id}"><span class="n">${d?I.check:k+1}</span><div><b>${L.title}</b><span>${d?`Meilleur score ${d.best} %`:k<2?"6 mots nouveaux":"3 phrases et tous les mots du chapitre"}</span></div>${I.chev}</button>`; }).join("")}</section>
   <section class="block note"><h2>${c.n[0]}</h2><p>${c.n[1]}</p></section>
   <section class="block"><h2>Les mots</h2>${WORDS.filter(w=>w.c===i).map(wordRow).join("")}</section></main>`;
@@ -756,7 +985,7 @@ const formsHtml = l => `<div class="forms">${["Seule","Début","Milieu","Fin"].m
 function vAlpha(){
   const k = LET.filter(l=>S.items[l.id]).length;
   return head("حروف","Alphabet",`${pl(k,"lettre vue","lettres vues")} sur 28`) + `<main>
-  <section class="block"><h2>Apprendre par quatre</h2>${LETTER_GROUPS.map((g,i)=>{ const id = "a"+(i+1), d = S.done[id]; return `<button class="lesson ${d?"done":""}" data-lesson="${id}"><span class="n">${d?I.check:i+1}</span><div><b>${AR(g.map(x=>LETTERS[x][0]).join(" "),"")}</b><span>${g.map(x=>LETTERS[x][1]).join(", ")}</span></div>${I.chev}</button>`; }).join("")}</section>
+  <p class="muted" style="margin:0 8px 14px">Le parcours te les apprend deux par deux. Ici, tu peux toutes les revoir, les écouter et les tracer.</p>
   <div class="letters">${LET.map(l=>{ const v = lvl(l.id); return `<button class="lt ${v===3?"k2":v?"k1":""}" data-letter="${l.i}" aria-label="${l.name}">${AR(l.ar)}<small>${l.name}</small></button>`; }).join("")}</div>
   <div class="legend"><span><i></i>À découvrir</span><span><i style="box-shadow:inset 0 0 0 2px var(--soleil)"></i>En cours</span><span><i style="background:var(--soleil)"></i>Maîtrisée</span></div>
   <section class="block"><h2>Comprendre l'écriture</h2>${GUIDES.map(([t,a,rows])=>`<details><summary>${t}${AR(a)}</summary><div class="gwrap">${rows.map(r=>r[0]?`<div class="g">${AR(r[0])}<p>${r[1]?`<b>${r[1]}</b>`:""}${r[2]}</p></div>`:`<div class="g solo"><p>${r[2]}</p></div>`).join("")}</div></details>`).join("")}</section></main>`;
@@ -768,12 +997,16 @@ function letterPopup(i){
 }
 
 /* ============ JOUER ============ */
+const knownPoints = () => POINTS.flatMap(sk=>sk[1].filter(t=>S.items[LET.find(l=>l.ar===t[0].replace("ـ","")).id]).map(tg=>({t:"points",sk,tg})));
+const spellPool = () => learned().filter(w=>spellable(w) && readable(w));
+/* chaque jeu s'ouvre quand il y a assez de matière connue pour jouer */
+const NEED = {pairs:[6,()=>learned().filter(w=>w.fr.length<16 && plain(w.ar).length<11).length,"mots appris"], chrono:[8,()=>learned().length,"mots appris"], points:[6,()=>new Set(knownPoints().map(x=>x.tg[1])).size,"lettres à points"], spell:[5,()=>spellPool().length,"mots que tu sais lire"]};
 function vPlay(){
   const g = S.games, r = (k,f) => g[k]!=null ? `Record : ${f(g[k])}` : "";
-  const G = [["chrono","سرعة","Chrono","60 secondes pour traduire le plus de mots","c3",r("chrono",x=>pl(x,"mot"))],["pairs","زوج","Paires","Retrouve chaque mot et sa traduction","c4",r("pairs",x=>pl(x,"coup"))],["points","نقاط","Points","Replace les points de la bonne lettre","c2",r("points",x=>x+" sur 10")],["spell","كلمة","Lettres","Recompose le mot, lettre par lettre","c1",r("spell",x=>x+" sur 8")]];
-  return head("العب","Jouer",learned().length>=8?"Avec les mots que tu as appris":"Avec les mots des premiers chapitres") + `<main><div class="games">${G.map(x=>`<button class="poster c1 game" data-game="${x[0]}"><span class="big" lang="ar" aria-hidden="true">${x[1]}</span><h2>${x[2]}</h2><p>${x[3]}</p>${x[5]?`<span class="rec">${x[5]}</span>`:""}</button>`).join("")}</div></main>`;
+  const G = [["pairs","زوج","Paires","Retrouve chaque mot et sa traduction",r("pairs",x=>pl(x,"coup"))],["chrono","سرعة","Chrono","60 secondes pour traduire le plus de mots",r("chrono",x=>pl(x,"mot"))],["points","نقاط","Points","Replace les points de la bonne lettre",r("points",x=>x+" sur 10")],["spell","كلمة","Lettres","Recompose le mot, lettre par lettre",r("spell",x=>x+" sur 8")]];
+  return head("العب","Jouer","Seulement avec ce que tu as déjà appris") + `<main><div class="games">${G.map(x=>{ const [n,f,t] = NEED[x[0]], h = Math.min(n,f()), ok = h>=n; return `<button class="poster c1 game ${ok?"":"off"}" data-game="${x[0]}"><span class="big" lang="ar" aria-hidden="true">${x[1]}</span><h2>${x[2]}</h2><p>${x[3]}</p><span class="rec">${ok?x[4]:`${h} sur ${n} ${t}`}</span></button>`; }).join("")}</div></main>`;
 }
-const gamePool = () => { const l = learned(); return l.length>=8 ? l : WORDS.filter(w=>[0,2,3].includes(w.c)); };
+const gamePool = learned;
 
 /* ============ STATISTIQUES ============ */
 function statData(){
@@ -798,9 +1031,10 @@ function vStats(){
   <div class="tiles"><div class="tile"><b>${L.length}</b><span>mots appris</span></div><div class="tile"><b>${ms}</b><span>mots maîtrisés</span></div>
   <div class="tile"><b>${ok+ko?Math.round(ok/(ok+ko)*100):0}<small> %</small></b><span>de bonnes réponses</span></div><div class="tile"><b>${time}</b><span>de pratique</span></div></div>
   <section class="block"><h2>Quatre mois de pratique</h2><div class="trame" role="img" aria-label="Activité des quatre derniers mois">${Array.from({length:wk*7},(_,i)=>{ const d = addDays(start,i), x = xpOf(d), f = Math.min(1,x/S.set.goal); return `<div class="dot ${x?"on":""} ${d>today()?"off":""}" style="--s:${x?Math.round(48+f*44):24}%;--b:${x?(2+f*3).toFixed(1):1.5}px"></div>`; }).join("")}</div><p class="muted" style="margin-top:12px">Plus le point est grand, plus la journée a été remplie.</p></section>
-  ${started.length?`<section class="block"><h2>Par chapitre</h2>${started.map(o=>`<div class="mline"><div>${o.c.fr}</div><span>${o.s} sur 12</span><div class="track"><i style="width:${o.m/12*100}%"></i><i style="width:${(o.s-o.m)/12*100}%"></i></div></div>`).join("")}<div class="legend" style="margin-bottom:0"><span><i style="background:var(--vermillon)"></i>Maîtrisés</span><span><i style="background:var(--soleil)"></i>Vus</span></div></section>`:""}
+  <section class="block"><h2>Le parcours</h2>${PATH.map((L,i)=>{ const ps = PSTEPS.filter(p=>p.li===i), k = ps.filter(p=>S.done[p.id]).length; return `<div class="mline"><div>${L.fr}</div><span>${k} sur ${ps.length}</span><div class="track"><i style="width:${k/ps.length*100}%"></i></div></div>`; }).join("")}</section>
+  ${Object.keys(S.done).some(k=>k[0]==="c")&&started.length?`<section class="block"><h2>Par chapitre</h2>${started.map(o=>`<div class="mline"><div>${o.c.fr}</div><span>${o.s} sur 12</span><div class="track"><i style="width:${o.m/12*100}%"></i><i style="width:${(o.s-o.m)/12*100}%"></i></div></div>`).join("")}<div class="legend" style="margin-bottom:0"><span><i style="background:var(--vermillon)"></i>Maîtrisés</span><span><i style="background:var(--soleil)"></i>Vus</span></div></section>`:""}
   ${hard.length?`<section class="block"><h2>À renforcer</h2>${hard.map(id=>{ const w = BY_ID[id]; return w.letter ? wordRow({...w, fr:w.name}) : wordRow(w); }).join("")}<button class="btn main" style="margin-top:12px" data-hard="${hard.join(",")}">Les travailler</button></section>`:""}
-  ${Object.keys(S.items).length?"":`<section class="block"><h2>Tout commence par une leçon</h2><p class="muted" style="margin-bottom:14px">Tes points, tes mots et ta série s'afficheront ici.</p><button class="btn main" data-go="learn">Voir les leçons</button></section>`}</main>`;
+  ${Object.keys(S.items).length?"":`<section class="block"><h2>Tout commence par une leçon</h2><p class="muted" style="margin-bottom:14px">Tes points, tes mots et ta série s'afficheront ici.</p><button class="btn main" data-go="learn">Voir le parcours</button></section>`}</main>`;
 }
 
 /* ============ RÉGLAGES ============ */
@@ -810,7 +1044,7 @@ const lastCheck = () => { const t = +getLS("yalla_lastcheck",0); return t ? `Der
 function vSettings(){
   return head("إعدادات","Réglages",`Version ${APP_VERSION}`,"home") + `<main>
   <section class="block"><h2>Apparence</h2>${seg("sTheme",getLS(THEME_KEY,"auto"),[["auto","Auto"],["light","Clair"],["dark","Sombre"]])}<p class="lab">Liquid glass</p>${seg("sGlass",getLS(GLASS_KEY,"lib"),[["lib","Activé"],["off","Simple"]])}<p class="muted" id="glassNote" style="margin-top:9px">${glassText()}</p></section>
-  <section class="block"><h2>Objectif du jour</h2>${seg("sGoal",S.set.goal,[[50,"50"],[100,"100"],[200,"200"]])}<p class="muted" style="margin-top:9px">En points. Une leçon en rapporte environ 80.</p></section>
+  <section class="block"><h2>Objectif du jour</h2>${seg("sGoal",S.set.goal,[[50,"50"],[100,"100"],[200,"200"]])}<p class="muted" style="margin-top:9px">En points. Une leçon en rapporte environ 70.</p></section>
   <section class="block"><h2>Apprentissage</h2>${swi("tr","Translittération","L'arabe écrit en lettres latines")}${swi("vow","Voyelles courtes","Les petits signes autour des lettres")}${swi("auto","Lecture automatique","Prononce les mots nouveaux")}${swi("slow","Voix lente")}${swi("sfx","Sons de réponse")}<button class="set" id="testVoice"><div>Tester la voix arabe<small id="voiceNote">${voiceText()}</small></div>${I.sound.replace("<svg","<svg width=22 height=22")}</button></section>
   <section class="block"><h2>Mise à jour</h2><button class="set" data-go="log"><div>Version ${APP_VERSION}<small>${APP_VERSION_NAME}</small></div><span class="val">Nouveautés</span></button><p class="muted" id="lastCheck" style="margin:2px 0 14px">${lastCheck()}</p><button class="btn main" id="upd">${I.refresh}Rechercher une mise à jour</button></section>
   <section class="block"><h2>Données</h2><p class="muted" style="margin-bottom:14px">Ta progression reste sur ton iPhone. Exporte-la de temps en temps pour ne rien perdre.</p><div class="row2"><button class="btn" id="exp">Exporter</button><button class="btn" id="imp">Importer</button></div><input type="file" id="impF" accept="application/json,.json" hidden><button class="btn danger" id="rst" style="margin-top:8px">Effacer ma progression</button></section></main>`;
@@ -842,12 +1076,6 @@ let ses = null;
 const hasVoice = () => vState==="ready";
 function buildLesson(id){
   const L = lessonInfo(id), again = !!S.done[id], st = [];
-  if(L.alpha){
-    const g = LETTER_GROUPS[L.g].map(i=>LET[i]);
-    [[0,1],[2,3]].forEach(p=>{ if(!again) p.forEach(i=>st.push({t:"intro",w:g[i]})); shuffle(p).forEach(i=>st.push({t:"l2s",w:g[i]})); });
-    shuffle(g).forEach(w=>st.push({t:"s2l",w})); g.forEach(w=>st.push({t:"trace",w})); st.push({t:"match",ws:g}); shuffle(g).slice(0,2).forEach(w=>st.push({t:"inword",w}));
-    return {id, title:"Alphabet", pal:L.pal, steps:st, kind:"lesson"};
-  }
   if(L.n<3){
     const w = L.words;
     [[0,1],[2,3],[4,5]].forEach(p=>{ if(!again) p.forEach(i=>st.push({t:"intro",w:w[i]})); shuffle(p).forEach((i,k)=>st.push({t:k?"fr2ar":"ar2fr",w:w[i]})); });
@@ -861,11 +1089,14 @@ function buildLesson(id){
   return {id, title:L.chap.fr, pal:pal(L.ci+1), steps:st, kind:"lesson"};
 }
 const spellable = w => !w.letter && !w.phrase && !/[ ؟]/.test(w.ar) && bare(w.ar).length>=3 && bare(w.ar).length<=7;
+/* révision : tant qu'un mot est fragile ou pas encore lisible, on reste à l'oreille avec peu de choix */
 function buildReview(ids){
-  const st = ids.slice(0,15).map((id,i)=>{ const w = BY_ID[id];
-    if(w.letter) return {t:i%2?"s2l":"l2s",w}; if(w.phrase) return {t:"order",w};
-    const o = ["ar2fr","fr2ar"]; if(hasVoice()) o.push("listen"); if(spellable(w) && S.items[id].b>1) o.push("build"); return {t:o[i%o.length],w}; });
-  return {title:"Révision", pal:"c3", steps:st, kind:"review"};
+  const st = ids.slice(0,12).map((id,i)=>{ const w = BY_ID[id], b = S.items[id].b, n = b<2?1:2;
+    if(w.letter) return b<3 ? {t:"pick",q:i%2?"ar":"snd",a:i%2?"name":"ar",w,n} : {t:i%2?"s2l":"l2s",w};
+    if(w.phrase) return b<4 ? (i%2 ? {t:"porder",w} : {t:"pick",q:"snd",a:"fr",w,n}) : {t:"order",w};
+    if(b<3 || !readable(w)) return i%3===2 && readable(w) ? {t:"pick",q:"ar",a:"fr",w,n} : i%2 ? {t:"pick",q:"fr",a:"tr",w,n} : {t:"pick",q:"snd",a:"fr",w,n};
+    const o = ["ar2fr","fr2ar"]; if(hasVoice()) o.push("listen"); if(spellable(w)) o.push("build"); return {t:o[i%o.length],w}; });
+  return {title:"Révision", pal:"c3", steps:st, pool:st.map(s=>s.w), kind:"review"};
 }
 function startSession(o){
   ses = Object.assign({i:0, seen:{}, right:0, asked:0, xp:0, t0:Date.now(), total:o.steps.length}, o);
@@ -875,7 +1106,7 @@ function startSession(o){
 function drawFrame(){ $("#session").innerHTML = `<div class="s-top"><button id="sx" aria-label="Quitter">${I.x}</button><div class="s-bar"><i></i></div><b id="sxp">0</b></div><div class="s-body" id="sb"></div>`; $("#sx").onclick = quitSession; }
 function quitSession(){
   if(!ses || ses.over || (!ses.asked && !ses.i)) return closeSession();
-  ask("Quitter maintenant ?", ses.kind==="lesson" ? "Tes points sont gardés, mais la leçon ne sera pas validée." : "Tes points sont gardés.", "Quitter", closeSession);
+  ask("Quitter maintenant ?", ses.kind!=="review" && ses.kind!=="game" ? "Tes points sont gardés, mais la leçon ne sera pas validée." : "Tes points sont gardés.", "Quitter", closeSession);
 }
 function addTime(){ if(ses && !ses.timed){ ses.timed = true; dayRec().sec += Math.min(3600, Math.round((Date.now()-ses.t0)/1000)); save("days"); } }
 function closeSession(){
@@ -886,19 +1117,19 @@ function closeSession(){
 function bar(){ const b = $(".s-bar i"); if(b){ const w = $(".s-bar").clientWidth; b.style.width = Math.round(w*ses.i/ses.steps.length/12)*12+"px"; } $("#sxp").textContent = ses.xp; }
 function step(){
   if(!ses) return; bar(); if(ses.i>=ses.steps.length) return finish();
-  const s = ses.steps[ses.i], b = $("#sb"); if(s===1) return; /* jeux qui gèrent leur propre écran */ b.className = "s-body"; b.scrollTop = 0; X[s.t](s, b); fit(b);
+  const s = ses.steps[ses.i], b = $("#sb"); if(s===1) return; /* jeux qui gèrent leur propre écran */ b.className = "s-body"; b.scrollTop = 0; (PX[s.t]||X[s.t])(s, b); fit(b);
 }
 const nextStep = () => { ses.i++; step(); };
 /* enregistre une réponse ; une erreur renvoie la question en fin de séance */
 function answered(s, ok, w){
   w = w||s.w; const first = !ses.seen[w.id]; ses.asked++; if(ok) ses.right++;
   if(first){ ses.seen[w.id] = 1; grade(w.id, ok); } else { const d = dayRec(); ok?d.ok++:d.ko++; }
-  if(ok){ const x = s.retry?2:5; ses.xp += x; gainXP(x); } else if(ses.kind!=="game" && (s.tries||0)<2) ses.steps.push({...s, retry:true, tries:(s.tries||0)+1});
+  if(ok){ const x = s.retry?2:5; ses.xp += x; gainXP(x); } else if(ses.kind!=="game" && ses.kind!=="test" && (s.tries||0)<(PX[s.t]?1:2)) ses.steps.push({...s, retry:true, tries:(s.tries||0)+1});
   save("days"); tone(ok); bar();
 }
-function feedback(ok, w, b){
+function feedback(ok, w, b, msg){
   const h = pick(CHEERS), el = document.createElement("div"); el.className = "fb "+(ok?"good":"bad");
-  el.innerHTML = `<div class="l"><div><b>${ok?h[1]:"Presque"}</b><p>${w.letter?`${w.name}, ${w.tr}`:`${w.fr}${S.set.tr?`, <i>${w.tr}</i>`:""}`}</p></div>${AR(w.phrase?"":show(w))}<button class="hear" aria-label="Écouter">${I.sound}</button></div>${w.phrase&&!ok?`<div style="text-align:center;margin-bottom:10px">${AR(show(w))}</div>`:""}<button class="btn main">Continuer</button>`;
+  el.innerHTML = `<div class="l"><div><b>${msg||(ok?h[1]:"Presque")}</b><p>${w.letter?`${w.name}, ${w.tr}`:`${w.fr}${S.set.tr?`, <i>${w.tr}</i>`:""}`}</p></div>${w.phrase?"":AR(show(w))}<button class="hear" aria-label="Écouter">${I.sound}</button></div>${w.phrase&&!ok?`<div style="text-align:center;margin-bottom:10px">${AR(show(w))}</div>`:""}<button class="btn main">Continuer</button>`;
   b.appendChild(el); $(".hear",el).onclick = ()=>sayItem(w); const c = $(".btn",el); c.onclick = nextStep; c.focus({preventScroll:true}); el.scrollIntoView({block:"end",behavior:"smooth"});
 }
 function distract(w, n, key){
@@ -916,8 +1147,8 @@ const arStim = w => `<span class="ar" lang="ar" dir="rtl" data-fit="${w.phrase?4
 const X = {
   intro(s,b){
     const w = s.w; b.className = "s-body flush";
-    b.innerHTML = `<div class="poster intro ${ses.pal}"><div class="mid ${w.phrase?"phr":""}">${w.phrase?`<span class="ar" lang="ar" dir="rtl" style="font-size:54px">${show(w)}</span>`:`<span class="ar" lang="ar" dir="rtl" data-fit="${w.letter?(innerHeight<700?110:180):120},36">${show(w)}</span>`}</div>
-    <div class="inf">${w.letter?`<h2>${w.name}, ${w.tr}</h2><p>${cap(w.snd)}.</p>${formsHtml(w.ar)}<p>${AR(w.ex.ar)} ${w.ex.tr}, ${w.ex.fr}</p>`:`<h2>${cap(w.fr)}</h2><p class="tr">${w.tr}</p>${w.note?`<p style="margin-top:6px">${w.note}</p>`:""}`}</div>
+    b.innerHTML = `<div class="poster intro ${ses.pal}"><div class="mid ${w.phrase?"phr":""} ${s.oral?"oral":""}">${s.oral?`<span class="say1" data-fit="${w.phrase?54:72},26">${w.tr}</span>`:""}${w.phrase?`<span class="ar" lang="ar" dir="rtl" style="font-size:54px">${show(w)}</span>`:`<span class="ar" lang="ar" dir="rtl" data-fit="${w.letter?(innerHeight<700?110:180):120},36">${show(w)}</span>`}</div>
+    <div class="inf">${w.letter?`<h2>${w.name}, ${w.tr}</h2><p>${cap(w.snd)}.</p>${formsHtml(w.ar)}<p>${AR(w.ex.ar)} ${w.ex.tr}, ${w.ex.fr}</p>`:`<h2>${cap(w.fr)}</h2>${s.oral?"":`<p class="tr">${w.tr}</p>`}${w.note?`<p style="margin-top:6px">${w.note}</p>`:""}`}</div>
     <div class="act"><button class="hear" aria-label="Écouter">${I.sound}</button><button class="btn main">Continuer</button></div></div>`;
     $(".hear",b).onclick = ()=>sayItem(w); $(".btn",b).onclick = nextStep; autoSay(w);
   },
@@ -926,9 +1157,6 @@ const X = {
   listen(s,b){ mcq(b,s,"Écoute et choisis", `<button class="ear" aria-label="Réécouter">${I.sound}</button>`, "fr", o=>o.fr); $(".ear",b).onclick = ()=>sayItem(s.w); sayItem(s.w); },
   l2s(s,b){ mcq(b,s,"Quelle est cette lettre ?", arStim(s.w), "name", o=>`${o.name}<span style="opacity:.65;font-weight:400">${o.tr}</span>`); },
   s2l(s,b){ mcq(b,s,"Trouve la lettre", `<span class="fr">${s.w.name}</span><span class="tr">${cap(s.w.snd)}</span>`, "ar", o=>AR(o.ar), true); },
-  inword(s,b){ mcq(b,s,`Quelle lettre se cache dans ce mot ?`, `<span class="ar" lang="ar" dir="rtl" data-fit="92,24">${bare(s.w.ex.ar)}</span><span class="tr">${s.w.ex.tr}, ${s.w.ex.fr}</span>`, "ar", o=>AR(o.ar), true);
-    /* une seule bonne réponse : on retire les distracteurs présents dans le mot */
-    const inW = [...bare(s.w.ex.ar).replace("أ","ا")], used = new Set($$(".opt .ar",b).map(x=>x.textContent)); $$(".opt",b).forEach(el=>{ const a = $(".ar",el); if(a.textContent!==s.w.ar && inW.includes(a.textContent)){ const r = shuffle(LET).find(l=>!inW.includes(l.ar)&&!used.has(l.ar)); used.add(r.ar); a.textContent = r.ar; } }); },
   build(s,b, done){
     const w = s.w, tgt = [...bare(w.ar)], extra = shuffle([..."بتجدرسعفقكلمنهوي"].filter(c=>!tgt.includes(c))).slice(0, tgt.length<5?2:1), tiles = shuffle([...tgt,...extra]); let ans = [];
     b.innerHTML = `<p class="ask">Recompose le mot</p><div class="poster stim ${ses.pal}" style="max-height:170px"><span class="fr">${cap(w.fr)}</span>${S.set.tr?`<span class="tr">${w.tr}</span>`:""}</div><div class="answer"></div><div class="chips">${tiles.map((c,i)=>`<button class="chip ar" lang="ar" data-i="${i}">${c}</button>`).join("")}</div><div class="grow"></div><div class="row2" style="margin-top:14px"><button class="btn" id="del">Effacer</button><button class="btn main" id="okb" disabled>Valider</button></div>`;
@@ -946,8 +1174,8 @@ const X = {
   },
   match(s,b){
     const L = s.ws, l = shuffle(L), r = shuffle(L); let a = null, left = L.length; const bad = {}, lab = w => w.letter ? w.tr : w.fr;
-    b.innerHTML = `<p class="ask">Associe les paires</p><div class="pairs">${L.map((_,i)=>`<button class="opt" data-k="${lab(l[i])}" data-id="${l[i].id}" data-s="0">${lab(l[i])}</button><button class="opt" data-id="${r[i].id}" data-s="1">${AR(show(r[i]))}</button>`).join("")}</div>`;
-    $$(".opt",b).forEach(el=>el.onclick = ()=>{
+    b.innerHTML = `<p class="ask">Associe les paires</p><div class="pairs">${L.map((_,i)=>`<button class="opt" data-k="${lab(l[i])}" data-id="${l[i].id}" data-s="0">${lab(l[i])}</button><button class="opt" data-id="${r[i].id}" data-s="1">${s.oral?r[i].tr:AR(show(r[i]))}</button>`).join("")}</div>`;
+    $$(".opt",b).forEach(el=>el.onclick = ()=>{ if(s.oral && el.dataset.s==="1") say(el.dataset.id, true);
       if(!a || a===el || a.dataset.s===el.dataset.s){ if(a) a.classList.remove("sel"); a = a===el?null:el; if(a) a.classList.add("sel"); return; }
       const p = a; a = null; p.classList.remove("sel"); const ok = p.dataset.id===el.dataset.id;
       if(ok){ [p,el].forEach(x=>{ x.disabled = true; x.classList.add("ok"); setTimeout(()=>x.classList.add("gone"),380); }); tone(true); if(!bad[el.dataset.id]){ ses.xp += 2; gainXP(2); bar(); } if(!--left) setTimeout(()=>{ if(ses) nextStep(); },620); }
@@ -980,19 +1208,20 @@ const X = {
     $$(".opt",b).forEach(el=>el.onclick = ()=>{ const ok = el.dataset.k===right; $$(".opt",b).forEach(x=>{ x.disabled = true; x.classList.add(x.dataset.k===right?"ok":x===el?"ko":"off"); }); $(".skel",b).textContent = tg[0]; answered({...s,w:L},ok); if(ses.onAnswer) ses.onAnswer(ok); feedback(ok,L,b); });
   },
 };
-function endPoster({ar, lat, res, sub, again}){
+function endPoster({ar, lat, res, sub, again, next}){
   const b = $("#sb"); b.className = "s-body flush"; ses.over = true; addTime(); $(".s-bar i").style.width = "100%"; tone(true);
-  b.innerHTML = `<div class="poster sol end"><div class="mid"><span class="big" lang="ar" data-fit="128,70">${ar}</span><h2>${lat}</h2>${sub?`<p>${sub}</p>`:""}</div><div class="res">${res.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")}</div>${again?`<button class="btn alt" id="again">Rejouer</button>`:""}<button class="btn" id="fin">${again?"Terminer":"Continuer"}</button></div>`;
-  fit(b); $("#fin").onclick = closeSession; if(again) $("#again").onclick = ()=>{ ses = null; again(); };
+  b.innerHTML = `<div class="poster sol end"><div class="mid"><span class="big" lang="ar" data-fit="128,70">${ar}</span><h2>${lat}</h2>${sub?`<p>${sub}</p>`:""}</div><div class="res">${res.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")}</div>${next?`<button class="btn" id="enx">${next.test?"Passer le bilan":"Leçon suivante"}</button>`:""}${again?`<button class="btn" id="again">${ses.kind==="test"?"Retenter":"Rejouer"}</button>`:""}<button class="btn alt" id="fin">Terminer</button></div>`;
+  fit(b); $("#fin").onclick = closeSession; if(next) $("#enx").onclick = ()=>{ closeSession(); if(!pendingUpdate) openLesson(next.id); }; if(again) $("#again").onclick = ()=>{ ses = null; again(); };
 }
 function finish(){
   const acc = ses.asked ? Math.round(ses.right/ses.asked*100) : 100;
   if(ses.kind==="game") return ses.onEnd();
+  if(ses.kind==="test") return endTest();
   if(ses.kind!=="trace"){ ses.xp += 10; gainXP(10); }
   dayRec().n++; save("days");
   if(ses.id){ const d = S.done[ses.id]||{n:0,best:0}; d.n++; d.best = Math.max(d.best,acc); d.date = today(); S.done[ses.id] = d; save("done"); }
   const x = xpOf(today()), hit = x>=S.set.goal && x-ses.xp<S.set.goal, st = streak(), h = acc>=90 ? CHEERS[1] : pick([CHEERS[0],CHEERS[2],CHEERS[3]]); bar();
-  endPoster({ar:h[0], lat:h[1], sub:hit?"Objectif du jour rempli":"", res:[["+"+ses.xp,"points"],[acc+" %","de réussite"],[st,st>1?"jours de série":"jour de série"]]});
+  endPoster({ar:h[0], lat:h[1], sub:hit?"Objectif du jour rempli":"", res:[["+"+ses.xp,"points"],[acc+" %","de réussite"],[st,st>1?"jours de série":"jour de série"]], next:ses.id&&ses.id[0]==="p"?curStep():null});
 }
 function record(k, v, low){ const o = S.games[k], best = o==null || (low ? v<o : v>o); if(best && v>0){ S.games[k] = v; save("games"); } return best && v>0; }
 
@@ -1001,8 +1230,8 @@ const GAMES = {
   chrono(){
     const pool = gamePool(); startSession({title:"Chrono", pal:"c3", steps:[1], kind:"game", onEnd(){}}); let left = 60, n = 0, combo = 0, last = null; const b = $("#sb"), me = ses, B = $(".s-bar i"); B.style.transition = "width 1s linear";
     const wbar = ()=>{ B.style.width = left/60*100+"%"; $("#sxp").textContent = left; };
-    const q = ()=>{ let w; do w = pick(pool); while(w===last); last = w; const rev = n>=8 && Math.random()<.4, ops = shuffle([w,...distract(w,3,rev?"ar":"fr")]);
-      b.innerHTML = `<p class="chrono-n">${pl(n,"mot")}${combo>2?`, ${combo} d'affilée`:""}</p><div class="poster stim c3">${rev?`<span class="fr">${cap(w.fr)}</span>`:arStim(w)}</div><div class="opts ${rev?"two":""}">${ops.map((o,i)=>`<button class="opt" data-i="${i}">${rev?AR(show(o)):o.fr}</button>`).join("")}</div>`; fit(b);
+    const q = ()=>{ let w; do w = pick(pool); while(w===last); last = w; const rev = n>=8 && Math.random()<.4, ops = choices(w,3,rev?"ar":"fr");
+      b.innerHTML = `<p class="chrono-n">${pl(n,"mot")}${combo>2?`, ${combo} d'affilée`:""}</p><div class="poster stim c3">${rev?`<span class="fr">${cap(w.fr)}</span>`:arStim(w)}</div><div class="opts ${rev?"two":""}">${ops.map((o,i)=>`<button class="opt" data-i="${i}">${rev?(readable(o)?AR(show(o)):o.tr):o.fr}</button>`).join("")}</div>`; fit(b);
       $$(".opt",b).forEach(el=>el.onclick = ()=>{ const ok = ops[el.dataset.i]===w; $$(".opt",b).forEach((x,i)=>{ x.disabled = true; if(ops[i]===w) x.classList.add("ok"); else if(x===el) x.classList.add("ko"); }); tone(ok); me.asked++; const d = dayRec(); if(ok){ n++; combo++; me.right++; me.xp += 2; gainXP(2); d.ok++; } else { combo = 0; d.ko++; left = Math.max(1,left-3); wbar(); } save("days"); setTimeout(()=>{ if(ses===me && !me.over) q(); }, ok?230:950); }); };
     q(); wbar(); me.timer = setInterval(()=>{ if(ses!==me) return clearInterval(me.timer); if(document.hidden || $("#popup")) return; left--; wbar(); if(left<=0){ clearInterval(me.timer); const r = record("chrono",n); endPoster({ar:r?"ممتاز":"أحسنت", lat:r?"Record":"Terminé", res:[[n,n>1?"mots":"mot"],["+"+me.xp,"points"],[S.games.chrono||0,"record"]], again:GAMES.chrono}); } }, 1000);
   },
@@ -1010,18 +1239,18 @@ const GAMES = {
     const ws = []; for(const w of shuffle(gamePool())) if(ws.length<6 && w.fr.length<16 && plain(w.ar).length<11 && !ws.some(x=>x.fr===w.fr||bare(x.ar)===bare(w.ar))) ws.push(w);
     startSession({title:"Paires", pal:"c1", steps:[1], kind:"game", onEnd(){}}); const me = ses, b = $("#sb"), cards = shuffle(ws.flatMap(w=>[{w,s:0},{w,s:1}])); let up = [], mv = 0, left = 6, lock = false; $("#sxp").textContent = 0;
     b.innerHTML = `<p class="ask">Retrouve les six paires</p><div class="mem">${cards.map((_,i)=>`<button data-i="${i}" aria-label="Carte ${i+1}">${sunSvg()}</button>`).join("")}</div>`;
-    const el = i => $(`[data-i="${i}"]`,b), flip = (i,on)=>{ const c = cards[i], e = el(i); e.classList.toggle("up",on); e.innerHTML = on ? (c.s?AR(show(c.w)):c.w.fr) : sunSvg(); };
+    const el = i => $(`[data-i="${i}"]`,b), flip = (i,on)=>{ const c = cards[i], e = el(i); e.classList.toggle("up",on); e.innerHTML = on ? (c.s?(readable(c.w)?AR(show(c.w)):c.w.tr):c.w.fr) : sunSvg(); };
     $$(".mem button",b).forEach((e,i)=>e.onclick = ()=>{ if(lock || up.includes(i) || cards[i].hit) return; flip(i,true); if(cards[i].s) autoSay(cards[i].w); up.push(i); if(up.length<2) return; mv++; $("#sxp").textContent = mv; const [x,y] = up;
       if(cards[x].w===cards[y].w){ [x,y].forEach(k=>{ cards[k].hit = 1; el(k).classList.remove("up"); el(k).classList.add("hit"); }); up = []; tone(true); me.asked++; me.xp += 4; gainXP(4); left--; $(".s-bar i").style.width = (6-left)/6*100+"%"; if(!left) setTimeout(()=>{ if(ses!==me) return; const r = record("pairs",mv,true); endPoster({ar:r?"ممتاز":"أحسنت", lat:r?"Record":"Terminé", res:[[mv,"coups"],["+"+me.xp,"points"],[S.games.pairs,"record"]], again:GAMES.pairs}); },700); }
       else { lock = true; setTimeout(()=>{ if(ses!==me) return; flip(x,false); flip(y,false); up = []; lock = false; },1000); } });
   },
   points(){
-    let n = 0; const all = shuffle(POINTS.flatMap(sk=>sk[1].map(tg=>({t:"points",sk,tg})))).slice(0,10);
+    let n = 0; const kp = knownPoints(); let all = []; while(all.length<10) all = [...all, ...shuffle(kp)]; all = all.slice(0,10).map(x=>({...x}));
     startSession({title:"Points", pal:"c2", steps:all, kind:"game", onAnswer(ok){ if(ok) n++; }, onEnd(){ const r = record("points",n); endPoster({ar:n===10?"ممتاز":"أحسنت", lat:r?"Record":"Terminé", res:[[n+"/10","bonnes lettres"],["+"+this.xp,"points"],[S.games.points||0,"record"]], again:GAMES.points}); }});
   },
   spell(){
-    let n = 0; let p = gamePool().filter(spellable); if(p.length<8) p = [...p, ...shuffle(WORDS.filter(w=>spellable(w)&&!p.includes(w)&&[2,3,4].includes(w.c)))]; 
-    startSession({title:"Lettres", pal:"c1", steps:(gamePool().filter(spellable).length<8 ? p.slice(0,8) : shuffle(p).slice(0,8)).map(w=>({t:"build",w})), kind:"game", onAnswer(ok){ if(ok) n++; }, onEnd(){ const r = record("spell",n); endPoster({ar:n===8?"ممتاز":"أحسنت", lat:r?"Record":"Terminé", res:[[n+"/8","mots justes"],["+"+this.xp,"points"],[S.games.spell||0,"record"]], again:GAMES.spell}); }});
+    let n = 0, p = []; const sp = spellPool(); while(p.length<8) p = [...p, ...shuffle(sp)];
+    startSession({title:"Lettres", pal:"c1", steps:p.slice(0,8).map(w=>({t:"build",w})), kind:"game", onAnswer(ok){ if(ok) n++; }, onEnd(){ const r = record("spell",n); endPoster({ar:n===8?"ممتاز":"أحسنت", lat:r?"Record":"Terminé", res:[[n+"/8","mots justes"],["+"+this.xp,"points"],[S.games.spell||0,"record"]], again:GAMES.spell}); }});
   },
 };
 
@@ -1049,17 +1278,26 @@ let dayShown = today();
 /* ============ LANCEMENT ============ */
 let rz; addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(()=>fit(document.body),120); });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-go],[data-say],[data-lesson],[data-chap],[data-letter],[data-game],[data-review],[data-hard],[data-view],[data-bar],[data-back]"); if(!t || t.closest("#session")) return; const d = t.dataset;
-  if(d.go) go(d.go); else if(d.back){ screen = d.back; chapOpen = null; render(); scrollTo(0, d.back==="learn" ? learnY : 0); }
-  else if(d.say){ sayItem(BY_ID[d.say]); } else if(d.lesson) startSession(buildLesson(d.lesson));
+  const t = e.target.closest("[data-go],[data-say],[data-lesson],[data-skip],[data-chap],[data-letter],[data-game],[data-review],[data-hard],[data-view],[data-bar],[data-back]"); if(!t || t.closest("#session")) return; const d = t.dataset;
+  if(d.go) go(d.go); else if(d.back){ screen = d.back; chapOpen = null; render(); scrollTo(0, d.back==="lib" ? learnY : 0); }
+  else if(d.say){ sayItem(BY_ID[d.say]); } else if(d.lesson) openLesson(d.lesson); else if(d.skip) askSkip(+d.skip);
   else if(d.chap){ learnY = scrollY; chapOpen = +d.chap; scrollTo(0,0); render(); } else if(d.letter) letterPopup(+d.letter);
-  else if(d.game) GAMES[d.game](); else if("review" in d) startSession(buildReview(dueItems())); else if(d.hard) startSession(buildReview(d.hard.split(",")));
+  else if(d.game){ const [n,f,t] = NEED[d.game]; f()>=n ? GAMES[d.game]() : toast(`Ce jeu s'ouvre avec ${n} ${t}. Continue le parcours.`); } else if("review" in d) startSession(buildReview(dueItems())); else if(d.hard) startSession(buildReview(d.hard.split(",")));
   else if(d.view){ statView = d.view; barSel = null; render(); } else if(d.bar){ barSel = barSel===+d.bar ? null : +d.bar; const y = scrollY; render(); scrollTo(0,y); }
 });
 let learnY = 0;
+function openLesson(id){
+  if(id[0]!=="p") return startSession(buildLesson(id));
+  const p = pStep(id); if(!isOpen(p)) return toast("Termine d'abord l'étape d'avant");
+  ses_skip = false; startSession(p.test ? buildTest(p.li,false) : buildStep(p));
+}
+function askSkip(li){
+  const o = popup(`<h2>Passer jusqu'au niveau ${li+2>PATH.length?"final":li+2} ?</h2><p class="muted" style="margin-top:8px">Réponds juste à 7 questions sur 10 sur le niveau ${li+1} : lui et ceux d'avant seront validés.</p><div class="row2"><button class="btn" data-close>Annuler</button><button class="btn main" id="skY">Faire le test</button></div>`);
+  $("#skY",o).onclick = ()=>{ closePopup(); ses_skip = true; startSession(buildTest(li,true)); };
+}
 function onboard(){
   const o = document.createElement("div"); o.className = "onb"; let g = S.set.goal;
-  o.innerHTML = `<div class="in sol" style="color:#1a1815"><div class="top"><div class="big" lang="ar" data-fit="190,110">يلا</div></div><h2>L'arabe, un mot après l'autre</h2><p>Combien de temps veux-tu y passer chaque jour ?</p><div class="pick">${[[50,"Tranquille","5 minutes"],[100,"Régulier","10 minutes"],[200,"Intense","20 minutes"]].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?"on":""}">${x[1]}<span>${x[2]}</span></button>`).join("")}</div><div class="grow"></div><button class="btn">C'est parti</button></div>`;
+  o.innerHTML = `<div class="in sol" style="color:#1a1815"><div class="top"><div class="big" lang="ar" data-fit="190,110">يلا</div></div><h2>L'arabe, en partant de zéro</h2><p>D'abord à l'oreille, puis les lettres deux par deux, puis de petites phrases. Combien de temps veux-tu y passer chaque jour ?</p><div class="pick">${[[50,"Tranquille","5 minutes"],[100,"Régulier","10 minutes"],[200,"Intense","20 minutes"]].map(x=>`<button data-g="${x[0]}" class="${x[0]===g?"on":""}">${x[1]}<span>${x[2]}</span></button>`).join("")}</div><div class="grow"></div><button class="btn">C'est parti</button></div>`;
   document.body.appendChild(o); fit(o); $$("[data-g]",o).forEach(b=>b.onclick = ()=>{ g = +b.dataset.g; $$("[data-g]",o).forEach(x=>x.classList.toggle("on",x===b)); });
   $(".btn",o).onclick = ()=>{ S.set.goal = g; S.set.onboarded = true; save("set"); o.remove(); render(); };
 }
