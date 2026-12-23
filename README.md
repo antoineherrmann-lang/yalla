@@ -1,0 +1,53 @@
+# Yalla
+
+Application pour apprendre l'arabe, installable sur iPhone comme une vraie app, avec mise à jour automatique via GitHub Pages. Même base technique que Sport et MADA.
+
+## Installation
+
+1. Crée un dépôt public sur [github.com/new](https://github.com/new), par exemple `Yalla`
+2. **Add file → Upload files**, puis glisse **tous les fichiers de ce dossier** à la racine (pas le dossier lui-même)
+3. **Settings → Pages** → Source : *Deploy from a branch*, branche **main**, dossier **/ (root)** → **Save**
+4. Attends environ 1 minute, l'adresse apparaît : `https://tonpseudo.github.io/Yalla/`
+5. Ouvre-la dans **Safari** → **Partager** → **Sur l'écran d'accueil**
+
+## Mettre à jour
+
+**Le fichier à changer est presque toujours `index.html`.**
+
+1. Sur GitHub, ouvre `index.html` → crayon (**Edit**)
+2. Remplace tout le contenu par la nouvelle version → **Commit changes**
+3. Rouvre l'app : elle vérifie à chaque lancement et se recharge seule. Pour forcer : **Réglages → Rechercher une mise à jour**
+
+L'app compare son numéro à la ligne `APP_VERSION = "…"` du fichier en ligne. Sans changement de ce numéro, pas de mise à jour. Si une leçon est en cours, la mise à jour attend qu'elle soit finie.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Toute l'app : contenu, design, logique |
+| `glass-lib.js` | Verre liquide, identique à celui de Sport. S'il manque, un menu simple prend le relais |
+| `font-*.woff2` | Polices : Rakkas (titres arabes), Alyamama (lecture arabe), Alexandria (français) |
+| `sw.js` | Permet d'ouvrir l'app sans réseau |
+| `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Installation et icônes |
+| `glass-lib.LICENSES.txt`, `font-LICENSES.txt` | Licences, à garder dans le dépôt |
+
+`glass-lib.js`, les polices et `sw.js` sont gardés en cache. Si l'un d'eux change un jour, il faut aussi passer `yalla-v1` à `yalla-v2` dans `sw.js`.
+
+## Contenu
+
+- **Accueil** : mot du jour en affiche, objectif quotidien, prochaine leçon, révisions du jour
+- **Leçons** : 16 chapitres, 192 mots et expressions, 48 phrases, une note de grammaire par chapitre
+- **Alphabet** : 28 lettres en 7 leçons, leurs quatre formes, le tracé au doigt, six fiches sur l'écriture
+- **Jouer** : Chrono, Paires, Points, Lettres
+- **Statistiques** : semaine, mois, année, série, mots maîtrisés, mots à renforcer
+- **Réglages** : thème, liquid glass, objectif, translittération, voyelles, voix, mise à jour, export et import
+
+Un mot revient en révision après 1, 2, 5, 12, 30 puis 75 jours. Une erreur le ramène au lendemain.
+
+## Voix arabe
+
+La prononciation utilise la voix arabe de l'iPhone. Si tu n'entends rien : **Réglages iPhone → Accessibilité → Contenu énoncé → Voix → Arabe**. Vérifie aussi que le mode silencieux est désactivé.
+
+## Données
+
+Tout reste sur ton iPhone (`localStorage`, clés commençant par `yalla_`). Pense à **exporter** de temps en temps depuis les réglages.
